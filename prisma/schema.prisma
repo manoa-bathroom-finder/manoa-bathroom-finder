@@ -61,6 +61,8 @@ model Bathroom {
   building         String
   floor            String
   roomNumber       String?
+  // Added closing time in campus local time (HH:mm); null means unknown.
+  closingTime      String?
   type             String            @default("Multi-Stall (Men & Women)")
   stallCount       Int               @default(1)
   lastRenovated    Int?
@@ -130,4 +132,3 @@ model BathroomRequest {
   user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   bathroom      Bathroom?      @relation(fields: [bathroomId], references: [id], onDelete: SetNull)
 }
-
