@@ -12,50 +12,20 @@ html,
 body {
   --bs-light-rgb: 236, 236, 236;
   box-sizing: border-box;
-  height: 100%;
+  min-height: 100vh;
   padding: 0;
   margin: 0;
 }
 
 .wrapper {
   box-sizing: border-box;
-  min-height: 100%;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
-/* Admin Console Brand & Status Helpers */
-.btn-brand-teal {
-  background-color: #0d9488 !important;
-  border-color: #0d9488 !important;
-}
-
-.btn-brand-teal:hover {
-  background-color: #0f766e !important;
-  border-color: #0f766e !important;
-}
-
-.badge-soft-teal {
-  background-color: #ccfbf1 !important;
-  color: #115e59 !important;
-}
-
-.badge-soft-amber {
-  background-color: #fef3c7 !important;
-  color: #92400e !important;
-}
-
-.badge-soft-rose {
-  background-color: #ffe4e6 !important;
-  color: #9f1239 !important;
-}
-
-.admin-kpi-card {
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.admin-kpi-card:hover {
-  transform: translateY(-2px);
+.wrapper > footer {
+  margin-top: auto;
 }
 
 /* Admin Console Brand & Status Helpers */

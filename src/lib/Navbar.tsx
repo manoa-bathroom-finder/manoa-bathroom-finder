@@ -21,6 +21,8 @@ const NavBar = ({ favoriteCount = 2, pendingCount = 2 }: NavBarProps) => {
   // const userWithRole = session?.user as { email: string; randomKey: string };
   const role = session?.user?.role;
   const pathName = usePathname();
+  const isBathroomRoute =
+    pathName === '/bathroom' || pathName?.startsWith('/bathroom/');
 
   return (
     <Navbar bg="white" expand="lg" sticky="top" className="border-bottom shadow-sm py-2">
@@ -70,6 +72,17 @@ const NavBar = ({ favoriteCount = 2, pendingCount = 2 }: NavBarProps) => {
               style={pathName === '/' ? { color: '#0f766e' } : undefined}
             >
               <i className="fa-solid fa-border-all me-1" /> Restroom Directory
+            </Nav.Link>
+
+            <Nav.Link
+              href="/bathroom"
+              active={isBathroomRoute}
+              className={`px-3 py-1 rounded-2 fw-medium ${
+                isBathroomRoute ? 'bg-white shadow-sm fw-semibold' : 'text-secondary'
+              }`}
+              style={isBathroomRoute ? { color: '#0f766e' } : undefined}
+            >
+              <i className="fa-solid fa-list me-1" /> All Bathrooms
             </Nav.Link>
 
             <Nav.Link
