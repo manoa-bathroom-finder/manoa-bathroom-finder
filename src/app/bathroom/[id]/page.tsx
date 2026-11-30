@@ -162,6 +162,15 @@ export default async function BathroomDetailPage({
                     <th className="bg-light text-secondary">Room Number</th>
                     <td>{bathroom.roomNumber || 'N/A'}</td>
                   </tr>
+                                    {/* Added closing time from the bathroom record. */}
+                  <tr>
+                    <th className="bg-light text-secondary">Closing Time</th>
+                    <td>
+                      {bathroom.closingTime
+                        ? `${bathroom.closingTime} (Hawaiʻi time)`
+                        : 'Unknown'}
+                    </td>
+                  </tr>
                   <tr>
                     <th className="bg-light text-secondary">Restroom Type</th>
                     <td>{bathroom.type}</td>
