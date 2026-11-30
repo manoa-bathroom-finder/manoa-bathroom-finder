@@ -74,8 +74,6 @@ model Bathroom {
   conditionReports ConditionReport[]
   requests         BathroomRequest[]
   imageUrl         String?
-  latitude  Float?
-  longitude Float?
 }
 
 model Review {
