@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -14,10 +13,13 @@ export default function LeafletMap() {
       center={[21.298476, -157.817423]}
       zoom={102}
       scrollWheelZoom={true}
-      style={{ height: "600px", width: "100%" }}
+      style={{
+        height: "100%",
+        width: "100%",
+      }}
     >
       <TileLayer
-        attribution='&copy; OpenStreetMap contributors'
+        attribution="&copy; OpenStreetMap contributors"
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
 
