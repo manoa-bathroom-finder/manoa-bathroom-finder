@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -11,7 +10,6 @@ import {
 
 export default function LeafletMap() {
   const [filtersOpen, setFiltersOpen] = useState(true);
-
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [accessibleOnly, setAccessibleOnly] = useState(false);
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
@@ -40,28 +38,18 @@ export default function LeafletMap() {
     <div
       style={{
         display: "flex",
-        height: "100%",
         width: "100%",
-        minWidth: 0,
+        height: "100%",
         overflow: "hidden",
       }}
     >
       {/* Map */}
-      <div
-        style={{
-          flex: 1,
-          minWidth: 0,
-          height: "100%",
-        }}
-      >
+      <div style={{ flex: 1, minWidth: 0 }}>
         <MapContainer
           center={[21.298476, -157.817423]}
           zoom={102}
           scrollWheelZoom={true}
-          style={{
-            height: "100%",
-            width: "100%",
-          }}
+          style={{ height: "100%", width: "100%" }}
         >
           <TileLayer
             attribution="&copy; OpenStreetMap contributors"
@@ -78,21 +66,21 @@ export default function LeafletMap() {
         </MapContainer>
       </div>
 
-      {/* Filter Sidebar */}
-      <div
+      {/* Sidebar */}
+      <aside
         style={{
           width: filtersOpen ? "320px" : "48px",
           minWidth: filtersOpen ? "320px" : "48px",
           height: "100%",
-          backgroundColor: "white",
+          background: "white",
           borderLeft: "1px solid #dee2e6",
           transition: "width 0.25s ease",
-          overflow: "hidden",
           display: "flex",
           flexDirection: "column",
+          overflow: "hidden",
         }}
       >
-        {/* Sidebar Header */}
+        {/* Header */}
         <div
           style={{
             display: "flex",
@@ -103,22 +91,20 @@ export default function LeafletMap() {
             minHeight: "56px",
           }}
         >
-          {filtersOpen && (
-            <h5 style={{ margin: 0 }}>Filters</h5>
-          )}
+          {filtersOpen && <h5 style={{ margin: 0 }}>Filters</h5>}
 
           <button
             type="button"
             onClick={() => setFiltersOpen(!filtersOpen)}
-            title={filtersOpen ? "Collapse filters" : "Expand filters"}
             aria-label={filtersOpen ? "Collapse filters" : "Expand filters"}
+            title={filtersOpen ? "Collapse filters" : "Expand filters"}
             style={{
-              border: "1px solid #dee2e6",
-              background: "white",
-              borderRadius: "6px",
-              cursor: "pointer",
               width: "32px",
               height: "32px",
+              background: "white",
+              border: "1px solid #dee2e6",
+              borderRadius: "6px",
+              cursor: "pointer",
               fontSize: "18px",
             }}
           >
@@ -126,32 +112,16 @@ export default function LeafletMap() {
           </button>
         </div>
 
-        {/* Sidebar Content */}
+        {/* Filter Options */}
         {filtersOpen && (
-          <div
-            style={{
-              padding: "16px",
-              overflowY: "auto",
-              flex: 1,
-            }}
-          >
+          <div style={{ padding: "16px", overflowY: "auto", flex: 1 }}>
             {/* Building Search */}
-            <div style={{ marginBottom: "20px" }}>
-              <label
-                htmlFor="building-search"
-                style={{
-                  display: "block",
-                  fontWeight: 600,
-                  marginBottom: "8px",
-                }}
-              >
-                Search Building
-              </label>
+            <div style={{ marginBottom: "24px" }}>
+              <h6>Building</h6>
 
               <input
-                id="building-search"
                 type="search"
-                placeholder="Enter building name..."
+                placeholder="Search building..."
                 value={buildingSearch}
                 onChange={(e) => setBuildingSearch(e.target.value)}
                 style={{
@@ -164,7 +134,7 @@ export default function LeafletMap() {
             </div>
 
             {/* Restroom Type */}
-            <div style={{ marginBottom: "20px" }}>
+            <div style={{ marginBottom: "24px" }}>
               <h6>Restroom Type</h6>
 
               {[
@@ -175,7 +145,6 @@ export default function LeafletMap() {
                   key={type}
                   style={{
                     display: "flex",
-                    alignItems: "center",
                     gap: "8px",
                     marginBottom: "10px",
                     cursor: "pointer",
@@ -198,13 +167,12 @@ export default function LeafletMap() {
             </div>
 
             {/* Accessibility */}
-            <div style={{ marginBottom: "20px" }}>
+            <div style={{ marginBottom: "24px" }}>
               <h6>Accessibility</h6>
 
               <label
                 style={{
                   display: "flex",
-                  alignItems: "center",
                   gap: "8px",
                   cursor: "pointer",
                 }}
@@ -212,27 +180,21 @@ export default function LeafletMap() {
                 <input
                   type="checkbox"
                   checked={accessibleOnly}
-                  onChange={(e) =>
-                    setAccessibleOnly(e.target.checked)
-                  }
+                  onChange={(e) => setAccessibleOnly(e.target.checked)}
                 />
                 ADA Accessible
               </label>
             </div>
 
             {/* Amenities */}
-            <div style={{ marginBottom: "20px" }}>
+            <div style={{ marginBottom: "24px" }}>
               <h6>Amenities</h6>
 
-              {[
-                "Changing Table",
-                "Shower",
-              ].map((amenity) => (
+              {["Changing Table", "Shower"].map((amenity) => (
                 <label
                   key={amenity}
                   style={{
                     display: "flex",
-                    alignItems: "center",
                     gap: "8px",
                     marginBottom: "10px",
                     cursor: "pointer",
@@ -254,14 +216,14 @@ export default function LeafletMap() {
               ))}
             </div>
 
-            {/* Clear Filters */}
+            {/* Clear */}
             <button
               type="button"
               onClick={clearFilters}
               style={{
                 width: "100%",
                 padding: "10px",
-                backgroundColor: "#f8f9fa",
+                background: "#f8f9fa",
                 border: "1px solid #ced4da",
                 borderRadius: "6px",
                 cursor: "pointer",
@@ -271,7 +233,7 @@ export default function LeafletMap() {
             </button>
           </div>
         )}
-      </div>
+      </aside>
     </div>
   );
 }
