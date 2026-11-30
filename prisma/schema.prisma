@@ -71,6 +71,7 @@ model Bathroom {
   favorites        Favorite[]
   conditionReports ConditionReport[]
   requests         BathroomRequest[]
+  imageUrl         String?
 }
 
 model Review {
