@@ -435,11 +435,16 @@ export default function BathroomDirectoryClient({ bathrooms }: Props) {
         {filteredBathrooms.length === 0 ? (
           <Card className="border text-center p-5">
             <Card.Body>
+              {/* Added separate messages for an empty directory and no filter matches. */}
               <h3 className="h5 fw-bold mb-2">
-                No bathrooms match your current search or filters.
+                {bathrooms.length === 0
+                  ? 'No bathrooms are available yet.'
+                  : 'No bathrooms match your current search or filters.'}
               </h3>
               <p className="text-secondary small mb-3">
-                Try clearing one or more filters to view more campus locations.
+                {bathrooms.length === 0
+                  ? 'Please check back later for campus restroom listings.'
+                  : 'Try clearing one or more filters to view more campus locations.'}
               </p>
               {hasActiveFilters && (
                 <Button
