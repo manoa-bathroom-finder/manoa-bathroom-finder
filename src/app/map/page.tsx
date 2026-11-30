@@ -1,12 +1,52 @@
+import Map from "@/components/map/Map";
+import MapBathroomResults, {
+  MapBathroom,
+} from "@/components/map/MapBathroomResults";
+import { prisma } from "@/lib/prisma";
 
-import Map from "@/components/Map";
+export const dynamic = "force-dynamic";
 
-export default function MapPage() {
+export default async function MapPage() {
+  const bathrooms = await prisma.bathroom.findMany({
+    orderBy: [
+      { building: "asc" },
+      { floor: "asc" },
+    ],
+    select: {
+      id: true,
+      building: true,
+      floor: true,
+      roomNumber: true,
+      type: true,
+      isAccessible: true,
+      amenities: true,
+    },
+  });
+
+  const mapBathrooms: MapBathroom[] = bathrooms;
+
   return (
-    <main>
-      <div>
+    <main
+      style={{
+        padding: "20px",
+        width: "100%",
+        boxSizing: "border-box",
+      }}
+    >
+      {/* Map */}
+      <div
+        style={{
+          width: "100%",
+          height: "calc(100vh - 120px)",
+          border: "2px solid white",
+          boxSizing: "border-box",
+        }}
+      >
         <Map />
       </div>
+
+      {/* Restroom search and results */}
+      <MapBathroomResults bathrooms={mapBathrooms} />
     </main>
   );
 }
