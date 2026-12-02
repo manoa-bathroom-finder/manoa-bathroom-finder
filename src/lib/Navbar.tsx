@@ -1,7 +1,8 @@
 'use client';
 
 import { useSession } from 'next-auth/react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { useRef, useState, type PointerEvent } from 'react';
 import { Badge, Container, Nav, Navbar, NavDropdown } from 'react-bootstrap';
 import {
   BoxArrowRight,
@@ -9,11 +10,32 @@ import {
   PersonFill,
   PersonPlusFill,
 } from 'react-bootstrap-icons';
+import styles from './Navbar.module.css';
 
 interface NavBarProps {
   favoriteCount?: number;
   pendingCount?: number;
 }
+
+interface TabBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+interface TabDrag {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  box: TabBox;
+  moved: boolean;
+}
+
+const tabAtPointer = (event: PointerEvent<HTMLElement>) => {
+  const tab = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLAnchorElement>('a.nav-link');
+  return tab && event.currentTarget.contains(tab) ? tab : null;
+};
 
 const NavBar = ({ favoriteCount = 2, pendingCount = 2 }: NavBarProps) => {
   const { data: session } = useSession();
@@ -21,8 +43,67 @@ const NavBar = ({ favoriteCount = 2, pendingCount = 2 }: NavBarProps) => {
   // const userWithRole = session?.user as { email: string; randomKey: string };
   const role = session?.user?.role;
   const pathName = usePathname();
+  const router = useRouter();
+  const drag = useRef<TabDrag | null>(null);
+  const [dragBox, setDragBox] = useState<TabBox | null>(null);
   const isBathroomRoute =
     pathName === '/bathroom' || pathName?.startsWith('/bathroom/');
+
+  const startDrag = (event: PointerEvent<HTMLElement>) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    const tab = tabAtPointer(event);
+    if (!tab?.classList.contains('active')) return;
+
+    const navBounds = event.currentTarget.getBoundingClientRect();
+    const tabBounds = tab.getBoundingClientRect();
+    drag.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      box: {
+        left: tabBounds.left - navBounds.left,
+        top: tabBounds.top - navBounds.top,
+        width: tabBounds.width,
+        height: tabBounds.height,
+      },
+      moved: false,
+    };
+  };
+
+  const moveDrag = (event: PointerEvent<HTMLElement>) => {
+    const current = drag.current;
+    if (!current || current.pointerId !== event.pointerId) return;
+
+    const dx = event.clientX - current.startX;
+    const dy = event.clientY - current.startY;
+    if (!current.moved) {
+      if (Math.hypot(dx, dy) < 5) return;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      current.moved = true;
+    }
+
+    const { box } = current;
+    const { clientWidth, clientHeight } = event.currentTarget;
+    setDragBox({
+      ...box,
+      left: Math.max(0, Math.min(box.left + dx, clientWidth - box.width)),
+      top: Math.max(0, Math.min(box.top + dy, clientHeight - box.height)),
+    });
+  };
+
+  const clearDrag = (event: PointerEvent<HTMLElement>) => {
+    if (drag.current?.pointerId !== event.pointerId) return;
+    drag.current = null;
+    setDragBox(null);
+  };
+
+  const finishDrag = (event: PointerEvent<HTMLElement>) => {
+    if (drag.current?.pointerId !== event.pointerId) return;
+    const target = drag.current.moved ? tabAtPointer(event) : null;
+    clearDrag(event);
+    const href = target?.getAttribute('href');
+    if (href && !target?.classList.contains('active')) router.push(href);
+  };
 
   return (
     <Navbar bg="white" expand="lg" sticky="top" className="border-bottom shadow-sm py-2">
@@ -62,7 +143,23 @@ const NavBar = ({ favoriteCount = 2, pendingCount = 2 }: NavBarProps) => {
 
         <Navbar.Collapse id="basic-navbar-nav">
           {/* NAVIGATION TABS */}
-          <Nav className="me-auto ms-lg-3 bg-light p-1 rounded-3 gap-1">
+          <Nav
+            className={`${styles.tabs} ${dragBox ? styles.dragging : ''} me-auto ms-lg-3 bg-light p-1 rounded-3 gap-1`}
+            onPointerDown={startDrag}
+            onPointerMove={moveDrag}
+            onPointerUp={finishDrag}
+            onPointerCancel={clearDrag}
+            onLostPointerCapture={(event) => {
+              if (event.target === event.currentTarget) clearDrag(event);
+            }}
+            onPointerLeave={(event) => {
+              if (!drag.current?.moved) clearDrag(event);
+            }}
+            onDragStart={(event) => {
+              if (event.target instanceof Element && event.target.closest('a.active')) event.preventDefault();
+            }}
+          >
+            {dragBox && <span aria-hidden="true" className={`${styles.indicator} rounded-2 shadow-sm`} style={dragBox} />}
             <Nav.Link
               href="/"
               active={pathName === '/'}
