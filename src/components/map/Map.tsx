@@ -6,6 +6,7 @@ import type { MapBathroom } from "./MapBathroomResults";
 
 interface MapProps {
   bathrooms: MapBathroom[];
+  onFilteredBathroomsChange: (bathrooms: MapBathroom[]) => void;
 }
 
 const LeafletMap = dynamic<MapProps>(() => import("./LeafletMap"), {
@@ -13,6 +14,14 @@ const LeafletMap = dynamic<MapProps>(() => import("./LeafletMap"), {
   loading: () => <p>Loading map...</p>,
 });
 
-export default function Map({ bathrooms }: MapProps) {
-  return <LeafletMap bathrooms={bathrooms} />;
+export default function Map({
+  bathrooms,
+  onFilteredBathroomsChange,
+}: MapProps) {
+  return (
+    <LeafletMap
+      bathrooms={bathrooms}
+      onFilteredBathroomsChange={onFilteredBathroomsChange}
+    />
+  );
 }

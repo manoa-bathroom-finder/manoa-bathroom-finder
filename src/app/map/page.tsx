@@ -1,8 +1,6 @@
 
-import Map from "@/components/map/Map";
-import MapBathroomResults, {
-  MapBathroom,
-} from "@/components/map/MapBathroomResults";
+import MapPageContent from "@/components/map/MapPageContent";
+import type { MapBathroom } from "@/components/map/MapBathroomResults";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -36,18 +34,7 @@ export default async function MapPage() {
         boxSizing: "border-box",
       }}
     >
-      <div
-        style={{
-          width: "100%",
-          height: "calc(100vh - 120px)",
-          border: "2px solid white",
-          boxSizing: "border-box",
-        }}
-      >
-        <Map bathrooms={mapBathrooms} />
-      </div>
-
-      <MapBathroomResults bathrooms={mapBathrooms} />
+      <MapPageContent bathrooms={mapBathrooms} />
     </main>
   );
 }
