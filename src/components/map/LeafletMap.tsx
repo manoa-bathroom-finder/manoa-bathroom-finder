@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   MapContainer,
   TileLayer,
@@ -13,6 +13,7 @@ import type { MapBathroom } from "./MapBathroomResults";
 
 interface LeafletMapProps {
   bathrooms: MapBathroom[];
+  onFilteredBathroomsChange: (bathrooms: MapBathroom[]) => void;
 }
 
 const RESTROOM_TYPES = [
@@ -41,16 +42,23 @@ const restroomIcon = L.divIcon({
   popupAnchor: [0, -24],
 });
 
-export default function LeafletMap({ bathrooms }: LeafletMapProps) {
+export default function LeafletMap({
+  bathrooms,
+  onFilteredBathroomsChange,
+}: LeafletMapProps) {
   const [filtersOpen, setFiltersOpen] = useState(true);
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [accessibleOnly, setAccessibleOnly] = useState(false);
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
   const [buildingSearch, setBuildingSearch] = useState("");
 
-  const availableAmenities = Array.from(
-    new Set(bathrooms.flatMap((bathroom) => bathroom.amenities)),
-  ).sort();
+  const availableAmenities = useMemo(
+    () =>
+      Array.from(
+        new Set(bathrooms.flatMap((bathroom) => bathroom.amenities)),
+      ).sort(),
+    [bathrooms],
+  );
 
   const toggleSelection = (
     value: string,
@@ -71,39 +79,61 @@ export default function LeafletMap({ bathrooms }: LeafletMapProps) {
     setBuildingSearch("");
   };
 
-  const filteredBathrooms = bathrooms.filter((bathroom) => {
-    const matchesBuilding = bathroom.building
-      .toLowerCase()
-      .includes(buildingSearch.toLowerCase());
+  // Apply the sidebar filters to all restroom records.
+  const filteredBathrooms = useMemo(
+    () =>
+      bathrooms.filter((bathroom) => {
+        const matchesBuilding = bathroom.building
+          .toLowerCase()
+          .includes(buildingSearch.toLowerCase());
 
-    const matchesType =
-      selectedTypes.length === 0 ||
-      selectedTypes.includes(bathroom.type);
+        const matchesType =
+          selectedTypes.length === 0 ||
+          selectedTypes.includes(bathroom.type);
 
-    const matchesAccessibility =
-      !accessibleOnly || bathroom.isAccessible;
+        const matchesAccessibility =
+          !accessibleOnly || bathroom.isAccessible;
 
-    const matchesAmenities =
-      selectedAmenities.length === 0 ||
-      selectedAmenities.some((amenity) =>
-        bathroom.amenities.includes(amenity),
-      );
+        const matchesAmenities =
+          selectedAmenities.length === 0 ||
+          selectedAmenities.some((amenity) =>
+            bathroom.amenities.includes(amenity),
+          );
 
-    return (
-      matchesBuilding &&
-      matchesType &&
-      matchesAccessibility &&
-      matchesAmenities
-    );
-  });
-
-  const bathroomsWithCoordinates = filteredBathrooms.filter(
-    (bathroom) =>
-      bathroom.latitude !== null &&
-      bathroom.longitude !== null &&
-      Number.isFinite(bathroom.latitude) &&
-      Number.isFinite(bathroom.longitude),
+        return (
+          matchesBuilding &&
+          matchesType &&
+          matchesAccessibility &&
+          matchesAmenities
+        );
+      }),
+    [
+      bathrooms,
+      buildingSearch,
+      selectedTypes,
+      accessibleOnly,
+      selectedAmenities,
+    ],
   );
+
+  // Only restrooms with valid coordinates appear as map pins.
+  const bathroomsWithCoordinates = useMemo(
+    () =>
+      filteredBathrooms.filter(
+        (bathroom) =>
+          bathroom.latitude !== null &&
+          bathroom.longitude !== null &&
+          Number.isFinite(bathroom.latitude) &&
+          Number.isFinite(bathroom.longitude),
+      ),
+    [filteredBathrooms],
+  );
+
+  // Send the filtered records to the bottom results section.
+  // Records without coordinates remain available in the results.
+  useEffect(() => {
+    onFilteredBathroomsChange(filteredBathrooms);
+  }, [filteredBathrooms, onFilteredBathroomsChange]);
 
   return (
     <div
