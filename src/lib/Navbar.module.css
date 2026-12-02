@@ -1,0 +1,32 @@
+.tabs {
+  position: relative;
+  isolation: isolate;
+}
+
+.tabs :global(.nav-link) {
+  position: relative;
+}
+
+.tabs :global(.nav-link.active) {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.dragging,
+.dragging :global(.nav-link) {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.dragging :global(.nav-link.active) {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.indicator {
+  position: absolute;
+  z-index: -1;
+  background: white;
+  pointer-events: none;
+}
