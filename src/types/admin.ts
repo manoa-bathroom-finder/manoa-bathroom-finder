@@ -30,6 +30,8 @@ export interface AdminRestroom {
   notes: string;
   avgRating: number;
   reviewCount: number;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export interface AdminReview {
@@ -85,4 +87,6 @@ export interface RestroomFormValues {
   isAccessible: boolean;
   amenities: string[];
   notes: string;
+  latitude: string;
+  longitude: string;
 }

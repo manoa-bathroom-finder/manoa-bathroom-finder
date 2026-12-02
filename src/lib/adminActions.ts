@@ -1,3 +1,4 @@
+
 'use server';
 
 import { revalidatePath } from 'next/cache';
@@ -42,6 +43,16 @@ export async function deleteReviewAction(reviewId: number) {
 export async function saveRestroomAction(values: RestroomFormValues): Promise<AdminRestroom> {
   await requireAdmin();
 
+  const latitude = values.latitude.trim() ? Number(values.latitude) : null;
+  const longitude = values.longitude.trim() ? Number(values.longitude) : null;
+
+  if (
+    (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90)) ||
+    (longitude !== null && (!Number.isFinite(longitude) || longitude < -180 || longitude > 180))
+  ) {
+    throw new Error('Please enter valid latitude and longitude coordinates.');
+  }
+
   const payload = {
     building: values.building.trim(),
     floor: values.floor.trim(),
@@ -52,6 +63,8 @@ export async function saveRestroomAction(values: RestroomFormValues): Promise<Ad
     isAccessible: values.isAccessible,
     amenities: values.amenities,
     notes: values.notes.trim() || null,
+    latitude,
+    longitude,
   };
 
   const saved = values.id
@@ -65,6 +78,7 @@ export async function saveRestroomAction(values: RestroomFormValues): Promise<Ad
 
   revalidatePath('/admin');
   revalidatePath('/dashboard');
+  revalidatePath('/map');
 
   return {
     id: saved.id,
@@ -77,6 +91,8 @@ export async function saveRestroomAction(values: RestroomFormValues): Promise<Ad
     isAccessible: saved.isAccessible,
     amenities: saved.amenities,
     notes: saved.notes ?? '',
+    latitude: saved.latitude,
+    longitude: saved.longitude,
     avgRating: 0,
     reviewCount: 0,
   };
@@ -89,6 +105,7 @@ export async function deleteRestroomAction(restroomId: number) {
   });
   revalidatePath('/admin');
   revalidatePath('/dashboard');
+  revalidatePath('/map');
   return { ok: true };
 }
 
@@ -152,6 +169,7 @@ export async function approveBathroomRequestAction(
 
   revalidatePath('/admin');
   revalidatePath('/dashboard');
+  revalidatePath('/map');
 
   return {
     mode,
@@ -166,6 +184,8 @@ export async function approveBathroomRequestAction(
       isAccessible: savedBathroom.isAccessible,
       amenities: savedBathroom.amenities,
       notes: savedBathroom.notes ?? '',
+      latitude: savedBathroom.latitude,
+      longitude: savedBathroom.longitude,
       avgRating: 0,
       reviewCount: 0,
     },

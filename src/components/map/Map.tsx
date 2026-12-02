@@ -2,12 +2,17 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import type { MapBathroom } from "./MapBathroomResults";
 
-const LeafletMap = dynamic(() => import("./LeafletMap"), {
+interface MapProps {
+  bathrooms: MapBathroom[];
+}
+
+const LeafletMap = dynamic<MapProps>(() => import("./LeafletMap"), {
   ssr: false,
   loading: () => <p>Loading map...</p>,
 });
 
-export default function Map() {
-  return <LeafletMap />;
+export default function Map({ bathrooms }: MapProps) {
+  return <LeafletMap bathrooms={bathrooms} />;
 }

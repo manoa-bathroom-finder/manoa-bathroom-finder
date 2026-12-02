@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -41,6 +42,13 @@ export default function RestroomFormModal({
   );
   const [notes, setNotes] = useState(editingRestroom?.notes ?? '');
 
+  const [latitude, setLatitude] = useState(
+    editingRestroom?.latitude != null ? String(editingRestroom.latitude) : '',
+  );
+  const [longitude, setLongitude] = useState(
+    editingRestroom?.longitude != null ? String(editingRestroom.longitude) : '',
+  );
+
   const toggleAmenity = (item: string) => {
     setAmenities((prev) => {
       const updated = prev.includes(item) ? prev.filter((a) => a !== item) : [...prev, item];
@@ -55,6 +63,17 @@ export default function RestroomFormModal({
     e.preventDefault();
     if (!building.trim()) return;
 
+    const lat = latitude.trim() ? Number(latitude) : null;
+    const lng = longitude.trim() ? Number(longitude) : null;
+
+    if (
+      (lat !== null && (!Number.isFinite(lat) || lat < -90 || lat > 90)) ||
+      (lng !== null && (!Number.isFinite(lng) || lng < -180 || lng > 180))
+    ) {
+      alert('Please enter valid coordinates. Latitude: -90 to 90; Longitude: -180 to 180.');
+      return;
+    }
+
     onSave({
       id: editingRestroom?.id,
       building: building.trim(),
@@ -66,6 +85,8 @@ export default function RestroomFormModal({
       isAccessible,
       amenities,
       notes: notes.trim(),
+      latitude: latitude.trim(),
+      longitude: longitude.trim(),
     });
     onHide();
   };
@@ -123,6 +144,32 @@ export default function RestroomFormModal({
                 placeholder="e.g., 204"
                 value={roomNumber}
                 onChange={(e) => setRoomNumber(e.target.value)}
+              />
+            </Col>
+
+            <Col md={6}>
+              <Form.Label className="fw-semibold small">Latitude</Form.Label>
+              <Form.Control
+                type="number"
+                step="any"
+                min={-90}
+                max={90}
+                placeholder="e.g., 21.298476"
+                value={latitude}
+                onChange={(e) => setLatitude(e.target.value)}
+              />
+            </Col>
+
+            <Col md={6}>
+              <Form.Label className="fw-semibold small">Longitude</Form.Label>
+              <Form.Control
+                type="number"
+                step="any"
+                min={-180}
+                max={180}
+                placeholder="e.g., -157.817423"
+                value={longitude}
+                onChange={(e) => setLongitude(e.target.value)}
               />
             </Col>
 

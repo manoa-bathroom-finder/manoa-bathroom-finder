@@ -18,6 +18,8 @@ export interface MapBathroom {
   type: string;
   isAccessible: boolean;
   amenities: string[];
+  latitude: number | null;
+  longitude: number | null;
 }
 
 interface Props {
