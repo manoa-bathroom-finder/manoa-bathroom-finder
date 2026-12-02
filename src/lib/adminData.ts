@@ -72,6 +72,8 @@ export async function getAdminDashboardData(): Promise<{
       isAccessible: b.isAccessible,
       amenities: b.amenities,
       notes: b.notes ?? '',
+      latitude: b.latitude,
+      longitude: b.longitude,
       avgRating: avg,
       reviewCount: count,
     };

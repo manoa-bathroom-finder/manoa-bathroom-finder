@@ -1,3 +1,4 @@
+
 import Map from "@/components/map/Map";
 import MapBathroomResults, {
   MapBathroom,
@@ -20,6 +21,8 @@ export default async function MapPage() {
       type: true,
       isAccessible: true,
       amenities: true,
+      latitude: true,
+      longitude: true,
     },
   });
 
@@ -33,7 +36,6 @@ export default async function MapPage() {
         boxSizing: "border-box",
       }}
     >
-      {/* Map */}
       <div
         style={{
           width: "100%",
@@ -42,10 +44,9 @@ export default async function MapPage() {
           boxSizing: "border-box",
         }}
       >
-        <Map />
+        <Map bathrooms={mapBathrooms} />
       </div>
 
-      {/* Restroom search and results */}
       <MapBathroomResults bathrooms={mapBathrooms} />
     </main>
   );
