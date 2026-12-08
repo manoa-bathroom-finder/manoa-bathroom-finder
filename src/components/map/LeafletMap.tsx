@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   MapContainer,
   TileLayer,
@@ -22,6 +23,11 @@ const RESTROOM_TYPES = [
   "All-Gender / Single-Stall",
   "Multi-Stall (Men & Women)",
 ];
+
+interface RestroomPin {
+  position: L.LatLngTuple;
+  bathrooms: MapBathroom[];
+}
 
 // CSS-drawn pin. Does not require PNG images.
 const restroomIcon = L.divIcon({
@@ -128,6 +134,25 @@ export default function LeafletMap({
       ),
     [filteredBathrooms],
   );
+
+  const restroomPins = useMemo(() => {
+    const pins = new Map<string, RestroomPin>();
+
+    for (const bathroom of bathroomsWithCoordinates) {
+      const { latitude, longitude } = bathroom;
+      if (latitude === null || longitude === null) continue;
+
+      const key = `${latitude},${longitude}`;
+      const pin = pins.get(key);
+      if (pin) {
+        pin.bathrooms.push(bathroom);
+      } else {
+        pins.set(key, { position: [latitude, longitude], bathrooms: [bathroom] });
+      }
+    }
+
+    return pins;
+  }, [bathroomsWithCoordinates]);
 
   // Send the filtered records to the bottom results section.
   // Records without coordinates remain available in the results.
@@ -241,40 +266,45 @@ export default function LeafletMap({
             url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
 
-          {bathroomsWithCoordinates.map((bathroom) => (
-            <Marker
-              key={bathroom.id}
-              position={[
-                bathroom.latitude!,
-                bathroom.longitude!,
-              ]}
-              icon={restroomIcon}
-            >
-              <Popup>
-                <div>
-                  <strong>{bathroom.building}</strong>
-                  <br />
-                  Floor: {bathroom.floor}
-                  {bathroom.roomNumber && (
-                    <>
-                      <br />
-                      Room: {bathroom.roomNumber}
-                    </>
-                  )}
-                  <br />
-                  Type: {bathroom.type}
-                  <br />
-                  Accessibility: {bathroom.isAccessible ? "Yes" : "No"}
-                  {bathroom.amenities.length > 0 && (
-                    <>
-                      <br />
-                      Amenities: {bathroom.amenities.join(", ")}
-                    </>
-                  )}
-                </div>
-              </Popup>
-            </Marker>
-          ))}
+          {Array.from(restroomPins, ([key, pin]) => {
+            const buildings = Array.from(
+              new Set(pin.bathrooms.map((bathroom) => bathroom.building)),
+            );
+
+            return (
+              <Marker
+                key={key}
+                position={pin.position}
+                icon={restroomIcon}
+                title={buildings.join(", ")}
+              >
+                <Popup maxHeight={240}>
+                  {buildings.length === 1 && <strong>{buildings[0]}</strong>}
+                  <ul className="list-unstyled mb-0">
+                    {pin.bathrooms.map((bathroom) => (
+                      <li key={bathroom.id} className="mt-2">
+                        <Link
+                          href={`/bathroom/${bathroom.id}`}
+                          className="d-block rounded border p-2 text-body text-decoration-none bg-light link-offset-2"
+                        >
+                          <strong className="d-block text-primary text-decoration-underline">
+                            {buildings.length > 1 && `${bathroom.building} / `}
+                            Floor: {bathroom.floor}
+                          </strong>
+                          {bathroom.roomNumber && <div>Room: {bathroom.roomNumber}</div>}
+                          <div>Type: {bathroom.type}</div>
+                          <div>Accessibility: {bathroom.isAccessible ? "Yes" : "No"}</div>
+                          {bathroom.amenities.length > 0 && (
+                            <div>Amenities: {bathroom.amenities.join(", ")}</div>
+                          )}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </Popup>
+              </Marker>
+            );
+          })}
         </MapContainer>
       </div>
 
