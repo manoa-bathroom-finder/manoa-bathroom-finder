@@ -123,9 +123,9 @@ export default function UserDashboardClient({ data }: Props) {
       setReqFloor(selected.floor);
       setReqRoomNumber(selected.roomNumber);
       setReqType(selected.type);
-      setReqStallCount(selected.stallCount);
+      setReqStallCount(selected.stallCount ?? 1);
       setReqLastRenovated(selected.lastRenovated ? String(selected.lastRenovated) : '');
-      setReqAccessible(selected.isAccessible);
+      setReqAccessible(selected.isAccessible ?? false);
       setReqAmenities(selected.amenities);
       setReqNotes(selected.notes);
     } else {
@@ -149,9 +149,9 @@ export default function UserDashboardClient({ data }: Props) {
       setReqFloor(found.floor);
       setReqRoomNumber(found.roomNumber);
       setReqType(found.type);
-      setReqStallCount(found.stallCount);
+      setReqStallCount(found.stallCount ?? 1);
       setReqLastRenovated(found.lastRenovated ? String(found.lastRenovated) : '');
-      setReqAccessible(found.isAccessible);
+      setReqAccessible(found.isAccessible ?? false);
       setReqAmenities(found.amenities);
       setReqNotes(found.notes);
     }

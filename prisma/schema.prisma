@@ -64,9 +64,9 @@ model Bathroom {
   // Added closing time in campus local time (HH:mm); null means unknown.
   closingTime      String?
   type             String            @default("Multi-Stall (Men & Women)")
-  stallCount       Int               @default(1)
+  stallCount       Int?              @default(1)
   lastRenovated    Int?
-  isAccessible     Boolean           @default(false)
+  isAccessible     Boolean?          @default(false)
   amenities        String[]
   notes            String?
   reviews          Review[]

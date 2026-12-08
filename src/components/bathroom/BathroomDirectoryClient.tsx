@@ -19,9 +19,9 @@ export interface BathroomCardData {
   floor: string;
   roomNumber: string | null;
   type: string;
-  stallCount: number;
+  stallCount: number | null;
   lastRenovated: number | null;
-  isAccessible: boolean;
+  isAccessible: boolean | null;
   amenities: string[];
   notes: string | null;
   imageUrl: string | null;
@@ -93,7 +93,7 @@ export default function BathroomDirectoryClient({ bathrooms }: Props) {
       ) {
         return false;
       }
-      if (minStalls > 0 && b.stallCount < minStalls) {
+      if (minStalls > 0 && (b.stallCount ?? 0) < minStalls) {
         return false;
       }
       if (renovatedFilter === 'KNOWN' && b.lastRenovated === null) {
@@ -139,7 +139,7 @@ export default function BathroomDirectoryClient({ bathrooms }: Props) {
         return (b.avgOverall ?? -1) - (a.avgOverall ?? -1);
       }
       if (sortBy === 'STALLS_DESC') {
-        return b.stallCount - a.stallCount;
+        return (b.stallCount ?? 0) - (a.stallCount ?? 0);
       }
       if (sortBy === 'RENOVATED_DESC') {
         return (b.lastRenovated ?? 0) - (a.lastRenovated ?? 0);
@@ -545,8 +545,7 @@ export default function BathroomDirectoryClient({ bathrooms }: Props) {
                             <Col xs={6}>
                               <span className="d-block text-muted">Stalls</span>
                               <strong className="text-dark">
-                                {bathroom.stallCount}{' '}
-                                {bathroom.stallCount === 1 ? 'stall' : 'stalls'}
+                                {bathroom.stallCount === null ? 'Unknown' : `${bathroom.stallCount} ${bathroom.stallCount === 1 ? 'stall' : 'stalls'}`}
                               </strong>
                             </Col>
                             <Col xs={6}>
