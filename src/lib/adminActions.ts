@@ -58,7 +58,7 @@ export async function saveRestroomAction(values: RestroomFormValues): Promise<Ad
     floor: values.floor.trim(),
     roomNumber: values.roomNumber.trim() || null,
     type: values.type,
-    stallCount: Math.max(1, Number(values.stallCount) || 1),
+    stallCount: values.stallCount === null ? null : Math.max(1, Number(values.stallCount) || 1),
     lastRenovated: values.lastRenovated ? Number(values.lastRenovated) : null,
     isAccessible: values.isAccessible,
     amenities: values.amenities,

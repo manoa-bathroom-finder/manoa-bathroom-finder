@@ -1,0 +1,3 @@
+ALTER TABLE "Bathroom"
+  ALTER COLUMN "stallCount" DROP NOT NULL,
+  ALTER COLUMN "isAccessible" DROP NOT NULL;

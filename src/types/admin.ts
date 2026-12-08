@@ -23,9 +23,9 @@ export interface AdminRestroom {
   floor: string;
   roomNumber: string;
   type: 'Men' | 'Women' | 'All-Gender / Single-Stall' | 'Multi-Stall (Men & Women)';
-  stallCount: number;
+  stallCount: number | null;
   lastRenovated: number | null;
-  isAccessible: boolean;
+  isAccessible: boolean | null;
   amenities: string[];
   notes: string;
   avgRating: number;
@@ -82,9 +82,9 @@ export interface RestroomFormValues {
   floor: string;
   roomNumber: string;
   type: AdminRestroom['type'];
-  stallCount: number;
+  stallCount: number | null;
   lastRenovated: string;
-  isAccessible: boolean;
+  isAccessible: boolean | null;
   amenities: string[];
   notes: string;
   latitude: string;

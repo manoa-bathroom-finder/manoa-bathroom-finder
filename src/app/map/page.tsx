@@ -10,6 +10,9 @@ export default async function MapPage() {
     orderBy: [
       { building: "asc" },
       { floor: "asc" },
+      { roomNumber: "asc" },
+      { type: "asc" },
+      { id: "asc" },
     ],
     select: {
       id: true,

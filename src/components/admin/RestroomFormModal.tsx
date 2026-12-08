@@ -32,11 +32,11 @@ export default function RestroomFormModal({
   const [type, setType] = useState<AdminRestroom['type']>(
     editingRestroom?.type ?? 'Multi-Stall (Men & Women)',
   );
-  const [stallCount, setStallCount] = useState(editingRestroom?.stallCount ?? 4);
+  const [stallCount, setStallCount] = useState<number | null>(editingRestroom ? editingRestroom.stallCount : 4);
   const [lastRenovated, setLastRenovated] = useState(
     editingRestroom?.lastRenovated ? String(editingRestroom.lastRenovated) : '',
   );
-  const [isAccessible, setIsAccessible] = useState(editingRestroom?.isAccessible ?? true);
+  const [isAccessible, setIsAccessible] = useState<boolean | null>(editingRestroom ? editingRestroom.isAccessible : true);
   const [amenities, setAmenities] = useState<string[]>(
     editingRestroom?.amenities ?? ['ADA Accessible'],
   );
@@ -80,7 +80,7 @@ export default function RestroomFormModal({
       floor: floor.trim() || '1',
       roomNumber: roomNumber.trim(),
       type,
-      stallCount: Number(stallCount) || 1,
+      stallCount,
       lastRenovated: lastRenovated.trim(),
       isAccessible,
       amenities,
@@ -192,8 +192,9 @@ export default function RestroomFormModal({
                 type="number"
                 min={1}
                 max={30}
-                value={stallCount}
-                onChange={(e) => setStallCount(Number(e.target.value))}
+                value={stallCount ?? ""}
+                placeholder="Unknown"
+                onChange={(e) => setStallCount(e.target.value ? Number(e.target.value) : null)}
               />
             </Col>
 

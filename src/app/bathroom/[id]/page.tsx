@@ -178,8 +178,7 @@ export default async function BathroomDetailPage({
                   <tr>
                     <th className="bg-light text-secondary">Stall Count</th>
                     <td>
-                      {bathroom.stallCount}{' '}
-                      {bathroom.stallCount === 1 ? 'stall' : 'stalls'}
+                      {bathroom.stallCount === null ? 'Unknown' : `${bathroom.stallCount} ${bathroom.stallCount === 1 ? 'stall' : 'stalls'}`}
                     </td>
                   </tr>
                   <tr>
@@ -188,7 +187,7 @@ export default async function BathroomDetailPage({
                   </tr>
                   <tr>
                     <th className="bg-light text-secondary">ADA Accessible</th>
-                    <td>{bathroom.isAccessible ? 'Yes' : 'No'}</td>
+                    <td>{bathroom.isAccessible === null ? 'Unknown' : bathroom.isAccessible ? 'Yes' : 'No'}</td>
                   </tr>
                   <tr>
                     <th className="bg-light text-secondary">Amenities</th>

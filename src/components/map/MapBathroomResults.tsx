@@ -16,7 +16,7 @@ export interface MapBathroom {
   floor: string;
   roomNumber: string | null;
   type: string;
-  isAccessible: boolean;
+  isAccessible: boolean | null;
   amenities: string[];
   latitude: number | null;
   longitude: number | null;

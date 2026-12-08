@@ -752,7 +752,7 @@ export default function AdminDashboardClient({
                     {room.type}
                   </Badge>
                 </td>
-                <td className="fw-semibold">{room.stallCount}</td>
+                <td className="fw-semibold">{room.stallCount ?? "Unknown"}</td>
                 <td>{room.lastRenovated ?? <span className="text-muted">N/A</span>}</td>
                 <td>
                   <div className="d-flex flex-wrap gap-1">

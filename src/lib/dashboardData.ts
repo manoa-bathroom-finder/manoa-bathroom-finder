@@ -8,9 +8,9 @@ export interface BathroomOption {
   floor: string;
   roomNumber: string;
   type: string;
-  stallCount: number;
+  stallCount: number | null;
   lastRenovated: number | null;
-  isAccessible: boolean;
+  isAccessible: boolean | null;
   amenities: string[];
   notes: string;
 }
@@ -23,7 +23,7 @@ export interface FavoriteBathroom {
   roomNumber?: string;
   types: string[];
   overallRating: number;
-  isAccessible: boolean;
+  isAccessible: boolean | null;
   isRenovated: boolean;
   latestCondition: string;
 }

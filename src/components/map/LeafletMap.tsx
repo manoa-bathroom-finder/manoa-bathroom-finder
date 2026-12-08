@@ -257,7 +257,7 @@ export default function LeafletMap({
       <div className="map-area">
         <MapContainer
           center={[21.298476, -157.817423]}
-          zoom={15}
+          zoom={16}
           scrollWheelZoom={true}
           style={{ height: "100%", width: "100%" }}
         >
@@ -293,7 +293,7 @@ export default function LeafletMap({
                           </strong>
                           {bathroom.roomNumber && <div>Room: {bathroom.roomNumber}</div>}
                           <div>Type: {bathroom.type}</div>
-                          <div>Accessibility: {bathroom.isAccessible ? "Yes" : "No"}</div>
+                          <div>Accessibility: {bathroom.isAccessible === null ? "Unknown" : bathroom.isAccessible ? "Yes" : "No"}</div>
                           {bathroom.amenities.length > 0 && (
                             <div>Amenities: {bathroom.amenities.join(", ")}</div>
                           )}
