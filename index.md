@@ -223,9 +223,6 @@ The src/ directory has this structure:
 
 app/
 
-  add/ # The add route
-    page.tsx # The Add Stuff Page
-
   admin/
     page.tsx # The Admin Page
 
@@ -245,12 +242,6 @@ app/
     signup/
       page.tsx # The Sign Up / Register Page
 
-  edit/
-    page.tsx # The Edit Stuff Page
-
-  list/
-    page.tsx # The List Stuff Page
-
   not-authorized/
     page.tsx # The Not Authorized Page
 
@@ -261,19 +252,11 @@ app/
   providers.tsx # Session providers.
 
   components/
-    AddStuffForm.tsx # The React Hook Form for adding stuff.
-
-    EditStuffForm.tsx # The Edit Stuff Form.
-
     Footer.tsx # The application footer.
 
     LoadingSpinner.tsx # Indicates working.
 
     Navbar.tsx # The application navbar.
-
-    StuffItem.tsx # Row in the list stuff page.
-
-    StuffItemAdmin.tsx # Row in the admin list stuff page.
 
   lib/
 
@@ -283,17 +266,11 @@ app/
 
     prisma.ts # Singleton Prisma client.
 
-    validationSchemas.ts # Yup schemas for validating forms.
-
   tests/ # playwright acceptance tests.
 
 ```
 
 ### Application functionality
-
-The application implements a simple CRUD application for managing "Stuff", which is a PostgreSQL table consisting of a name (String), a quantity (Number), a condition (one of 'excellent', 'good', 'fair', or 'poor') and an owner.
-
-By default, each user only sees the Stuff that they have created. However, the settings file enables you to define default accounts. If you define a user with the role "admin", then that user gets access to a special page which lists all the Stuff defined by all users.
 
 #### Landing page
 
@@ -317,45 +294,12 @@ Alternatively, clicking on the Login link, then on the Sign Up menu item display
 
 #### Landing (after Login) page, non-Admin user
 
-Once you log in (either to an existing account or by creating a new one), the navbar changes as follows:
+After signing in, users can use the dashboard to save favorite restrooms, post reports and reviews, and propose new restrooms or corrections.
 
-![](https://github.com/ics-software-engineering/nextjs-application-template/raw/main/doc/landing-after-login-page.png)
+#### Admin page
 
-You can now add new Stuff documents, and list the Stuff you have created. Note you cannot see any Stuff created by other users.
+Admins can manage restroom listings and moderate submissions through the Admin Queue.
 
-#### Add Stuff page
-
-After logging in, here is the page that allows you to add new Stuff:
-
-![](https://github.com/ics-software-engineering/nextjs-application-template/raw/main/doc/add-stuff-page.png)
-
-#### List Stuff page
-
-After logging in, here is the page that allows you to list all the Stuff you have created:
-
-![](https://github.com/ics-software-engineering/nextjs-application-template/raw/main/doc/list-stuff-page.png)
-
-You click the "Edit" link to go to the Edit Stuff page, shown next.
-
-#### Edit Stuff page
-
-After clicking on the "Edit" link associated with an item, this page displays that allows you to change and save it:
-
-![](https://github.com/ics-software-engineering/nextjs-application-template/raw/main/doc/edit-stuff-page.png)
-
-#### Landing (after Login), Admin user
-
-You can define an "admin" user in the settings.json file. This user, after logging in, gets a special entry in the navbar:
-
-![](https://github.com/ics-software-engineering/nextjs-application-template/raw/main/doc/admin-landing-page.png)
-
-#### Admin page (list all users stuff)
-
-To provide a simple example of a "super power" for Admin users, the Admin page lists all of the Stuff by all of the users:
-
-![](https://github.com/ics-software-engineering/nextjs-application-template/raw/main/doc/admin-list-stuff-page.png)
-
-Note that non-admin users cannot get to this page, even if they type in the URL by hand.
 ### Tables
 
 The application implements two tables "Stuff" and "User". Each Stuff row has the following columns: id, name, quantity, condition, and owner. The User table has the following columns: id, email, password (hashed using bcrypt), role.
@@ -401,7 +345,6 @@ The application allows users to register and create new accounts at any time.
 
 ### Authorization
 
-Only logged in users can manipulate Stuff items (but any registered user can manipulate any Stuff item, even if they weren't the user that created it.)
 
 ### Configuration
 

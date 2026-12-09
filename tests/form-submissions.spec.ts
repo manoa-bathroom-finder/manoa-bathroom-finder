@@ -185,11 +185,11 @@ test('user can register, change password, and sign in again', async ({
   }).click();
 
   // Wait for the automatic sign-in redirect before navigating again.
-  await expect(page).toHaveURL(`${BASE_URL}/add`, {
+  await expect(page).toHaveURL(`${BASE_URL}/dashboard`, {
     timeout: 15000,
   });
   await expect(
-    page.getByRole('heading', { name: 'Add Stuff', exact: true }),
+    page.getByRole('heading', { name: 'User Dashboard', exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole('button', { name: email, exact: true }),

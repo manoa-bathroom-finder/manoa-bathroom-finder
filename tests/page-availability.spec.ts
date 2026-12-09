@@ -84,45 +84,11 @@ test('user dashboard displays', async ({ getUserPage }) => {
   ).toBeVisible();
 });
 
-// Added availability checks for the existing template add form.
-test('add page displays its form', async ({ getUserPage }) => {
-  const page = await getUserPage('john@foo.com', 'changeme');
-  await page.goto(`${BASE_URL}/add`);
-
-  await expect(
-    page.getByRole('heading', { name: 'Add Stuff', exact: true }),
-  ).toBeVisible();
-  await expect(page.locator('input[name="name"]')).toBeVisible();
-  await expect(page.locator('input[name="quantity"]')).toBeVisible();
-  await expect(page.locator('select[name="condition"]')).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: 'Submit', exact: true }),
-  ).toBeVisible();
-});
-
-// Added checks for list and edit pages using an existing seeded item.
-test('list opens an existing item for editing', async ({ getUserPage }) => {
-  const page = await getUserPage('john@foo.com', 'changeme');
-  await page.goto(`${BASE_URL}/list`);
-
-  await expect(
-    page.getByRole('heading', { name: 'Stuff', exact: true }),
-  ).toBeVisible();
-
-  const editLink = page
-    .getByRole('link', { name: 'Edit', exact: true })
-    .first();
-
-  await expect(editLink).toBeVisible();
-  await editLink.click();
-
-  await expect(page).toHaveURL(/\/edit\/\d+$/);
-  await expect(
-    page.getByRole('heading', { name: 'Edit Stuff', exact: true }),
-  ).toBeVisible();
-  await expect(page.locator('input[name="name"]')).not.toHaveValue('');
-  await expect(page.locator('input[name="quantity"]')).toBeVisible();
-  await expect(page.locator('select[name="condition"]')).toBeVisible();
+test('retired template routes return 404', async ({ page }) => {
+  for (const path of ['/add', '/list', '/edit/1']) {
+    const response = await page.goto(`${BASE_URL}${path}`);
+    expect(response?.status(), path).toBe(404);
+  }
 });
 
 // Added a check that registration fields display without creating an account.
