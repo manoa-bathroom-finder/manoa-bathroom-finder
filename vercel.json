@@ -1,0 +1,3 @@
+{
+  "buildCommand": "npm run build && if [ \"${VERCEL_ENV:?Enable Vercel system environment variables}\" = production ]; then npx prisma migrate deploy; fi"
+}

@@ -41,4 +41,14 @@ For details, please see http://ics-software-engineering.github.io/nextjs-applica
 
 The app will be available at [http://localhost:3000](http://localhost:3000).
 
+## Vercel production deployments
+
+Enable access to Vercel system environment variables so the build can read
+`VERCEL_ENV`. Set the production `DATABASE_URL` to the direct PostgreSQL
+connection for the app's database, with permission to apply Prisma migrations.
+If configured, `DATABASE_URL_POOLED` must connect to the same database.
+
+After compiling the app, the production build applies pending Prisma migrations
+before the deployment can go live. Preview builds skip this step.
+
 See the [template documentation](http://ics-software-engineering.github.io/nextjs-application-template/) for more details and walkthroughs.
