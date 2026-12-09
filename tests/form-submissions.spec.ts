@@ -295,62 +295,90 @@ test('bathroom proposal remains after refreshing', async ({
 
 /**
  * TEST 6: Bathroom correction form.
- * Submits a correction for an existing restroom and checks persistence.
- * Leaves the request pending, so the actual restroom is not modified.
+ * Submits suggested hours for a temporary restroom and verifies that
+ * its public detail page updates only after an admin approves the request.
  */
-test('bathroom correction remains after refreshing', async ({
+test('approved bathroom hours correction updates public restroom details', async ({
+  page: publicPage,
   getUserPage,
 }, testInfo) => {
   const page = await getUserPage('john@foo.com', 'changeme');
+  const adminPage = await getUserPage('admin@foo.com', 'changeme');
   const building =
-    `Playwright correction ${testInfo.project.name} ${Date.now()}`;
+    `Playwright hours ${testInfo.project.name} ${Date.now()}`;
+  const note = `Corrected access hours for ${building}`;
+  const openingTime = '07:30';
+  const closingTime = '18:45';
 
-  await page.goto(`${BASE_URL}/dashboard`);
-  await page.getByRole('button', {
-    name: /Propose Bathroom \/ Correction/,
-  }).click();
+  await adminPage.goto(`${BASE_URL}/admin`);
+  await adminPage.getByRole('button', { name: 'Add New Restroom' }).click();
+  const dialog = adminPage.getByRole('dialog');
+  await dialog.getByPlaceholder('e.g., Hamilton Library').fill(building);
+  await dialog.getByPlaceholder('e.g., 2 or B1').fill('2');
+  await dialog.getByPlaceholder('e.g., 204').fill('202');
+  await dialog.getByRole('button', { name: /Add Restroom$/ }).click();
 
-  const form = page.locator('form').filter({
-    has: page.getByRole('button', {
-      name: /Submit for Admin Approval/,
-    }),
+  const restroomRow = adminPage.getByRole('row').filter({
+    has: adminPage.getByText(building, { exact: true }),
   });
+  await expect(restroomRow).toBeVisible();
 
-  await form.getByRole('button', {
-    name: 'Suggest Static Correction',
-    exact: true,
-  }).click();
+  try {
+    await page.goto(`${BASE_URL}/dashboard`);
+    await page.getByRole('button', { name: /Propose Bathroom \/ Correction/ }).click();
 
-  // Correction mode preselects an existing restroom.
-  await expect(form.locator('select').first()).toBeVisible();
-  await form.getByPlaceholder('e.g., Hamilton Library').fill(building);
-  await form.getByPlaceholder('e.g., 2', { exact: true }).fill('2');
-  await form.getByPlaceholder('e.g., 204', { exact: true }).fill('202');
-  await form.locator('textarea').fill('Automated local correction test.');
+    const submit = page.getByRole('button', { name: 'Submit for Admin Approval' });
+    const form = page.locator('form').filter({ has: submit });
+    await form.getByRole('button', { name: 'Suggest Static Correction' }).click();
 
-  await form.getByRole('button', {
-    name: /Submit for Admin Approval/,
-  }).click();
+    const label = `${building} — Floor 2 (Room 202)`;
+    const target = form.locator('select').filter({
+      has: page.getByRole('option', { name: label, exact: true }),
+    });
+    const [restroomId] = await target.selectOption({ label });
+    await form.getByLabel('Opening Time').fill(openingTime);
+    await form.getByLabel('Closing Time').fill(closingTime);
+    await form.locator('textarea').fill(note);
+    await submit.click();
 
-  await expect(
-    page.getByRole('alert').filter({
+    await expect(page.getByRole('alert').filter({
       hasText: 'Correction request sent to admin queue!',
-    }),
-  ).toBeVisible();
+    })).toBeVisible();
 
-  // Check the visible request in the dashboard.
-  const request = page.locator('main li:visible').filter({
-    hasText: building,
-  });
+    const request = page.locator('main li:visible').filter({ hasText: building });
+    await page.reload();
+    await expect(request).toContainText('Correction');
+    await expect(request).toContainText('PENDING');
 
-  await expect(request).toHaveCount(1);
-  await expect(request).toContainText('Correction');
-  await expect(request).toContainText('PENDING');
+    await publicPage.goto(`${BASE_URL}/bathroom/${restroomId}`);
+    await expect(publicPage.getByRole('heading', { name: building, exact: true })).toBeVisible();
+    const hoursTable = publicPage.getByRole('table').filter({
+      has: publicPage.getByRole('columnheader', { name: 'Opening Time', exact: true }),
+    }).last();
+    await expect(hoursTable.getByRole('cell', { name: 'Unavailable', exact: true })).toHaveCount(2);
 
-  await page.reload();
-  await expect(request).toHaveCount(1);
-  await expect(request).toContainText('Correction');
-  await expect(request).toContainText('PENDING');
+    await adminPage.reload();
+    const approve = adminPage.getByRole('button', { name: /Approve Changes$/ });
+    const queueEntry = adminPage.locator('div.border-bottom').filter({
+      has: adminPage.getByText(note, { exact: true }),
+    }).filter({ has: approve });
+    await expect(queueEntry).toContainText(`Opening: ${openingTime}`);
+    await expect(queueEntry).toContainText(`Closing: ${closingTime}`);
+    await queueEntry.getByRole('button', { name: /Approve Changes$/ }).click();
+
+    await expect(adminPage.getByText(`Applied correction to ${building} — Floor 2.`)).toBeVisible();
+    await page.reload();
+    await expect(request).toContainText('APPROVED');
+
+    await publicPage.reload();
+    const publishedHours = hoursTable.getByRole('cell');
+    await expect(publishedHours.nth(1)).toHaveText(openingTime);
+    await expect(publishedHours.nth(2)).toHaveText(closingTime);
+  } finally {
+    adminPage.once('dialog', (confirmation) => confirmation.accept());
+    await restroomRow.getByRole('button', { name: /Delete$/ }).click();
+    await expect(restroomRow).toHaveCount(0);
+  }
 });
 
 /**
