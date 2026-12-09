@@ -37,8 +37,8 @@ const tabAtPointer = (event: PointerEvent<HTMLElement>) => {
   return tab && event.currentTarget.contains(tab) ? tab : null;
 };
 
-const NavBar = ({ favoriteCount = 2, pendingCount = 2 }: NavBarProps) => {
-  const { data: session } = useSession();
+const NavBar = ({ pendingCount = 2 }: NavBarProps) => {
+    const { data: session } = useSession();
   const currentUser = session?.user?.email;
   // const userWithRole = session?.user as { email: string; randomKey: string };
   const role = session?.user?.role;
@@ -222,24 +222,17 @@ const NavBar = ({ favoriteCount = 2, pendingCount = 2 }: NavBarProps) => {
             )}
           </Nav>
 
-          {/* RIGHT SIDE: FAVORITES, LIVE REPORT & TEMPLATE AUTH DROPDOWN */}
           <Nav className="align-items-lg-center gap-2 mt-2 mt-lg-0">
-            {/* Favorites Quick Link -> Dashboard */}
-            <Nav.Link
-              href="/dashboard"
-              className="position-relative bg-light rounded-2 px-2 py-1 text-danger"
-              title="View Favorited Restrooms"
+          {/* Favorites quick link with spacing and no visible count. */}
+          <Nav.Link
+             href="/dashboard"
+             className="d-inline-flex align-items-center justify-content-center flex-shrink-0 bg-light rounded-2 p-2 mx-lg-2 text-danger"
+             style={{ minWidth: '40px', minHeight: '40px' }}
+             title="View Favorited Restrooms"
+             aria-label="View Favorited Restrooms"
             >
-              <i className="fa-solid fa-heart fs-6" />
-              <Badge
-                bg="danger"
-                pill
-                className="position-absolute top-0 start-100 translate-middle"
-                style={{ fontSize: '0.65rem' }}
-              >
-                {favoriteCount}
-              </Badge>
-            </Nav.Link>
+          <i className="fa-solid fa-heart fs-6" aria-hidden="true" />
+          </Nav.Link>
 
             {/* Quick Live Report Button */}
             <Nav.Link
