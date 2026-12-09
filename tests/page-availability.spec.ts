@@ -48,6 +48,29 @@ test('map page displays', async ({ page }) => {
   await expect(page.locator('.leaflet-control-zoom-in')).toBeVisible();
 });
 
+test('shared map pin opens the selected restroom details', async ({ page }) => {
+  await page.goto(`${BASE_URL}/map`);
+
+  const pin = page.getByTitle('Holmes Hall', { exact: true });
+  await expect(pin).toHaveCount(1);
+  await pin.click();
+
+  const popup = page.locator('.leaflet-popup');
+  const room221 = popup.getByRole('link', { name: /\bRoom: 221\b/ });
+  const room271 = popup.getByRole('link', { name: /\bRoom: 271\b/ });
+  await expect(room221).toBeVisible();
+  await expect(room271).toBeVisible();
+
+  await room271.click();
+
+  await expect(page).toHaveURL(/\/bathroom\/\d+$/);
+  await expect(page.getByRole('heading', { name: 'Holmes Hall', exact: true })).toBeVisible();
+  const roomNumber = page.getByRole('row').filter({
+    has: page.getByRole('rowheader', { name: 'Room Number', exact: true }),
+  });
+  await expect(roomNumber.getByRole('cell', { name: '271', exact: true })).toBeVisible();
+});
+
 // Added checks for the authenticated user dashboard.
 test('user dashboard displays', async ({ getUserPage }) => {
   const page = await getUserPage('john@foo.com', 'changeme');
