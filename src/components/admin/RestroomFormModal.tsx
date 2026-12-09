@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { Button, Col, Form, Modal, Row } from 'react-bootstrap';
 import { AdminRestroom, RestroomFormValues, UH_MANOA_BUILDINGS } from '@/types/admin';
-
+import dynamic from 'next/dynamic';
 interface RestroomFormModalProps {
   show: boolean;
   editingRestroom: AdminRestroom | null;
@@ -20,6 +20,10 @@ const AMENITY_OPTIONS = [
   'Menstrual Product Dispenser',
 ];
 
+const LocationPickerMap = dynamic(
+  () => import('./LocationPickerMap'),
+  { ssr: false },
+);
 export default function RestroomFormModal({
   show,
   editingRestroom,
@@ -48,6 +52,12 @@ export default function RestroomFormModal({
   const [longitude, setLongitude] = useState(
     editingRestroom?.longitude != null ? String(editingRestroom.longitude) : '',
   );
+
+  const handleLocationSelect = (lat: number, lng: number) => {
+  setLatitude(lat.toFixed(7));
+  setLongitude(lng.toFixed(7));
+};
+
 
   const toggleAmenity = (item: string) => {
     setAmenities((prev) => {
@@ -172,7 +182,31 @@ export default function RestroomFormModal({
                 onChange={(e) => setLongitude(e.target.value)}
               />
             </Col>
+            <Col xs={12}>
+              <Form.Label className="fw-semibold small">
+                Select Restroom Location
+              </Form.Label>
 
+              <p className="text-muted small mb-2">
+                Click on the map to select the restroom location. You can also drag
+                the pin to adjust its position. The coordinates above will update
+                automatically.
+              </p>
+
+              <LocationPickerMap
+                latitude={
+                  latitude.trim() !== '' && Number.isFinite(Number(latitude))
+                    ? Number(latitude)
+                    : null
+                }
+                longitude={
+                  longitude.trim() !== '' && Number.isFinite(Number(longitude))
+                    ? Number(longitude)
+                    : null
+                }
+                onLocationSelect={handleLocationSelect}
+              />
+            </Col>
             <Col md={6}>
               <Form.Label className="fw-semibold small">Restroom Type</Form.Label>
               <Form.Select
