@@ -145,12 +145,18 @@ test('review remains after refreshing', async ({
   ).toBeVisible();
 
   // Verify the review persisted.
-  await expect(page.getByText(comment, { exact: true })).toBeVisible();
+  // Check the visible dashboard content during refresh transitions.
+  const visibleComment = page
+    .getByRole('main')
+    .getByText(comment, { exact: true })
+    .filter({ visible: true });
+
+  await expect(visibleComment).toBeVisible();
   await page.reload();
-  await expect(page.getByText(comment, { exact: true })).toBeVisible();
+  await expect(visibleComment).toBeVisible();
 
   // Delete only this test's review.
-  const review = page.locator('li').filter({
+  const review = page.locator('main li:visible').filter({
     has: page.getByText(comment, { exact: true }),
   });
 
@@ -275,7 +281,10 @@ test('bathroom proposal remains after refreshing', async ({
     }),
   ).toBeVisible();
 
-  const request = page.locator('li').filter({ hasText: building });
+  // Check the visible request in the dashboard.
+  const request = page.locator('main li:visible').filter({
+    hasText: building,
+  });
 
   await expect(request).toHaveCount(1);
   await expect(request).toContainText('PENDING');
@@ -329,7 +338,10 @@ test('bathroom correction remains after refreshing', async ({
     }),
   ).toBeVisible();
 
-  const request = page.locator('li').filter({ hasText: building });
+  // Check the visible request in the dashboard.
+  const request = page.locator('main li:visible').filter({
+    hasText: building,
+  });
 
   await expect(request).toHaveCount(1);
   await expect(request).toContainText('Correction');
