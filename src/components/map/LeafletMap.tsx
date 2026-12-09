@@ -257,7 +257,7 @@ export default function LeafletMap({
       <div className="map-area">
         <MapContainer
           center={[21.298476, -157.817423]}
-          zoom={16}
+          zoom={64}
           scrollWheelZoom={true}
           style={{ height: "100%", width: "100%" }}
         >
