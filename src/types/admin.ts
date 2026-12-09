@@ -55,6 +55,8 @@ export interface AdminBathroomRequest {
   building: string;
   floor: string;
   roomNumber: string;
+  openingTime: string | null;
+  closingTime: string | null;
   type: AdminRestroom['type'];
   stallCount: number;
   lastRenovated: number | null;

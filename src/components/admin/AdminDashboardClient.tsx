@@ -421,7 +421,14 @@ export default function AdminDashboardClient({
                         </Badge>
                       ))}
                     </div>
-
+                      {/* Show suggested hours before the admin approves the request. */}
+                      {(req.openingTime || req.closingTime) && (
+                        <p className="small text-secondary mb-1">
+                          <strong>Suggested hours (Hawaiʻi time):</strong>{' '}
+                          Opening: {req.openingTime || 'No change suggested'} •
+                          Closing: {req.closingTime || 'No change suggested'}
+                        </p>
+                      )}
                     {req.notes && <p className="mb-0 text-dark small">{req.notes}</p>}
                   </div>
 
