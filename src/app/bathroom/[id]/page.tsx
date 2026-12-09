@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { getFacilityHours } from '@/lib/restroomHours';
+import { auth } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,6 +38,14 @@ export default async function BathroomDetailPage({
     notFound();
   }
 
+  // Show the edit shortcut only to signed-in administrators.
+  const session = await auth();
+  const userWithRole = session?.user as
+    | { email?: string; randomKey?: string; role?: string }
+    | undefined;
+  const role = userWithRole?.randomKey ?? userWithRole?.role;
+  const isAdmin = Boolean(session?.user?.email) && role === 'ADMIN';
+
   const facilityHours = bathroom.openingTime || bathroom.closingTime
     ? undefined
     : getFacilityHours(bathroom);
@@ -67,7 +76,7 @@ export default async function BathroomDetailPage({
     <div className="bg-light min-vh-100 py-4 pb-5">
       <div className="container" style={{ maxWidth: '1000px' }}>
         {/* Back Navigation */}
-        <div className="mb-3">
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <Link
             href="/bathroom"
             className="text-decoration-none fw-semibold small"
@@ -75,6 +84,16 @@ export default async function BathroomDetailPage({
           >
             ← Back to All Bathrooms
           </Link>
+
+          {/* Admin shortcut to the existing restroom edit form */}
+          {isAdmin && (
+            <Link
+              href={`/admin?edit=${bathroom.id}`}
+              className="btn btn-outline-primary btn-sm"
+            >
+              Edit Restroom
+            </Link>
+          )}
         </div>
 
         {/* Main Bathroom Detail Card */}

@@ -41,14 +41,15 @@ interface AdminDashboardClientProps {
   initialRequests: AdminBathroomRequest[];
   initialUsers: AdminUserAccount[];
   currentAdminEmail: string;
+  initialEditingRestroomId?: number;
 }
-
 export default function AdminDashboardClient({
   initialRestrooms,
   initialReviews,
   initialRequests,
   initialUsers,
   currentAdminEmail,
+  initialEditingRestroomId,
 }: AdminDashboardClientProps) {
   const [restrooms, setRestrooms] = useState<AdminRestroom[]>(initialRestrooms);
   const [reviews, setReviews] = useState<AdminReview[]>(initialReviews);
@@ -72,8 +73,13 @@ export default function AdminDashboardClient({
   const [adaOnly, setAdaOnly] = useState(false);
 
   // Modal & Toast state
-  const [showModal, setShowModal] = useState(false);
-  const [editingRestroom, setEditingRestroom] = useState<AdminRestroom | null>(null);
+  // Open the existing edit form when arriving from a restroom detail page.
+  const initialEditingRestroom =
+  initialRestrooms.find((room) => room.id === initialEditingRestroomId) ?? null;
+
+  const [showModal, setShowModal] = useState(Boolean(initialEditingRestroom));
+  const [editingRestroom, setEditingRestroom] =
+  useState<AdminRestroom | null>(initialEditingRestroom);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   // Live KPI metrics
