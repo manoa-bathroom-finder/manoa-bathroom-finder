@@ -122,10 +122,18 @@ export async function approveBathroomRequestAction(
     throw new Error('Bathroom request not found.');
   }
 
+  if (req.status !== 'PENDING') {
+    throw new Error('Only pending requests can be approved.');
+  }
+
   const bathroomPayload = {
     building: req.building,
     floor: req.floor,
     roomNumber: req.roomNumber,
+    // Apply suggested hours only after admin approval.
+    // Older requests and blank suggestions preserve existing hours.
+    ...(req.openingTime !== null ? { openingTime: req.openingTime } : {}),
+    ...(req.closingTime !== null ? { closingTime: req.closingTime } : {}),
     type: req.type,
     stallCount: req.stallCount,
     lastRenovated: req.lastRenovated,
@@ -170,6 +178,8 @@ export async function approveBathroomRequestAction(
   revalidatePath('/admin');
   revalidatePath('/dashboard');
   revalidatePath('/map');
+  revalidatePath('/bathroom');
+  revalidatePath(`/bathroom/${savedBathroom.id}`);
 
   return {
     mode,

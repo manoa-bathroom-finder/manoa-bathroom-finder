@@ -102,6 +102,8 @@ export async function getAdminDashboardData(): Promise<{
     building: req.building,
     floor: req.floor,
     roomNumber: req.roomNumber ?? '',
+    openingTime: req.openingTime,
+    closingTime: req.closingTime,
     type: req.type as AdminRestroom['type'],
     stallCount: req.stallCount,
     lastRenovated: req.lastRenovated,

@@ -91,6 +91,8 @@ export default function UserDashboardClient({ data }: Props) {
   const [reqAccessible, setReqAccessible] = useState<boolean>(false);
   const [reqAmenities, setReqAmenities] = useState<string[]>([]);
   const [reqNotes, setReqNotes] = useState<string>('');
+  const [reqOpeningTime, setReqOpeningTime] = useState<string>('');
+  const [reqClosingTime, setReqClosingTime] = useState<string>('');
 
   // Clean ?report=true from the URL after opening the modal
   useEffect(() => {
@@ -114,6 +116,8 @@ export default function UserDashboardClient({ data }: Props) {
   };
 
   const handleRequestTypeSwitch = (mode: 'NEW_BATHROOM' | 'CORRECTION') => {
+    setReqOpeningTime('');
+    setReqClosingTime('');
     setRequestType(mode);
     if (mode === 'CORRECTION' && data.bathrooms.length > 0) {
       const selected =
@@ -142,6 +146,8 @@ export default function UserDashboardClient({ data }: Props) {
   };
 
   const handleTargetBathroomChange = (id: number) => {
+    setReqOpeningTime('');
+    setReqClosingTime('');
     setTargetBathroomId(id);
     const found = data.bathrooms.find((b) => b.id === id);
     if (found) {
@@ -230,6 +236,8 @@ export default function UserDashboardClient({ data }: Props) {
           building: reqBuilding,
           floor: reqFloor,
           roomNumber: reqRoomNumber,
+          openingTime: reqOpeningTime,
+          closingTime: reqClosingTime,
           type: reqType,
           stallCount: reqStallCount,
           lastRenovated: reqLastRenovated ? Number(reqLastRenovated) : null,
@@ -1045,6 +1053,40 @@ export default function UserDashboardClient({ data }: Props) {
                       value={reqLastRenovated}
                       onChange={(e) => setReqLastRenovated(e.target.value)}
                     />
+                  </div>
+                </div>
+
+                {/* Suggested hours are applied only after admin approval. */}
+                <div className="row g-2 mb-3">
+                  <div className="col-md-6">
+                    <label htmlFor="req-opening-time" className="form-label small fw-bold">
+                      Opening Time
+                    </label>
+                    <input
+                      id="req-opening-time"
+                      type="time"
+                      className="form-control"
+                      value={reqOpeningTime}
+                      onChange={(e) => setReqOpeningTime(e.target.value)}
+                    />
+                  </div>
+                  <div className="col-md-6">
+                    <label htmlFor="req-closing-time" className="form-label small fw-bold">
+                      Closing Time
+                    </label>
+                    <input
+                      id="req-closing-time"
+                      type="time"
+                      className="form-control"
+                      value={reqClosingTime}
+                      onChange={(e) => setReqClosingTime(e.target.value)}
+                    />
+                  </div>
+                  <div className="col-12">
+                    <small className="text-muted">
+                      Use Hawaiʻi local time. Leave blank if unknown or no change is needed.
+                      Suggested hours require admin approval.
+                    </small>
                   </div>
                 </div>
 

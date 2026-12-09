@@ -132,15 +132,29 @@ export async function submitBathroomRequestAction(
     building: string;
     floor: string;
     roomNumber?: string;
+    openingTime?: string;
+    closingTime?: string;
     type: string;
     stallCount: number;
     lastRenovated?: number | null;
     isAccessible: boolean;
     amenities: string[];
     notes?: string;
-  },
+    },
 ) {
   const user = await getUserByEmail(userEmail);
+  // Validate suggested hours before placing them in the admin review queue.
+  // Blank fields mean no suggested change.
+  const openingTime = input.openingTime?.trim() || null;
+  const closingTime = input.closingTime?.trim() || null;
+  const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+  if (
+   (openingTime !== null && !timePattern.test(openingTime)) ||
+   (closingTime !== null && !timePattern.test(closingTime))
+)   {
+  throw new Error('Please enter valid opening and closing times.');
+}
 
   await prisma.bathroomRequest.create({
     data: {
@@ -150,6 +164,8 @@ export async function submitBathroomRequestAction(
       building: input.building.trim(),
       floor: input.floor.trim(),
       roomNumber: input.roomNumber?.trim() || null,
+      openingTime,
+      closingTime,
       type: input.type,
       stallCount: Math.max(1, Number(input.stallCount) || 1),
       lastRenovated: input.lastRenovated || null,

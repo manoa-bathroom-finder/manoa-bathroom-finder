@@ -134,4 +134,7 @@ model BathroomRequest {
   bathroomId    Int?
   user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   bathroom      Bathroom?      @relation(fields: [bathroomId], references: [id], onDelete: SetNull)
+  // Suggested restroom hours in campus local time (HH:mm), pending admin review.
+  openingTime   String?
+  closingTime   String?
 }
