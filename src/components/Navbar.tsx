@@ -32,7 +32,6 @@ const NavBar: React.FC = () => {
               Map
             </Nav.Link>
 
-            {/* Replaced Add Stuff and List Stuff with Dashboard for signed-in users. */}
             {currentUser && (
               <Nav.Link id="dashboard-nav" href="/dashboard" active={pathName === '/dashboard'}>
                 Dashboard
@@ -40,7 +39,7 @@ const NavBar: React.FC = () => {
             )}
 
             {currentUser && role === 'ADMIN' && (
-              <Nav.Link id="admin-stuff-nav" href="/admin" active={pathName === '/admin'}>
+              <Nav.Link id="admin-nav" href="/admin" active={pathName === '/admin'}>
                 Admin
               </Nav.Link>
             )}
