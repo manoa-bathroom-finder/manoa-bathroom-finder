@@ -33,7 +33,7 @@ test('directory opens bathroom details', async ({ page }) => {
     page.getByRole('heading', { name: 'All Bathroom Fields' }),
   ).toBeVisible();
   await expect(
-    page.getByRole('rowheader', {
+    page.getByRole('columnheader', {
       name: 'Closing Time',
       exact: true,
     }),

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
+import { getFacilityHours } from '@/lib/restroomHours';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,6 +36,10 @@ export default async function BathroomDetailPage({
   if (!bathroom) {
     notFound();
   }
+
+  const facilityHours = bathroom.openingTime || bathroom.closingTime
+    ? undefined
+    : getFacilityHours(bathroom);
 
   const reviewCount = bathroom.reviews.length;
   const avgOverall =
@@ -162,13 +167,47 @@ export default async function BathroomDetailPage({
                     <th className="bg-light text-secondary">Room Number</th>
                     <td>{bathroom.roomNumber || 'N/A'}</td>
                   </tr>
-                                    {/* Added closing time from the bathroom record. */}
                   <tr>
-                    <th className="bg-light text-secondary">Closing Time</th>
+                    <th className="bg-light text-secondary">Hours</th>
                     <td>
-                      {bathroom.closingTime
-                        ? `${bathroom.closingTime} (Hawaiʻi time)`
-                        : 'Unknown'}
+                      <p className="small text-secondary mb-2">
+                        {facilityHours
+                          ? facilityHours.label
+                          : 'Restroom hours'}
+                        {' ? Hawai?i time'}
+                      </p>
+                      <table className="table table-sm mb-0">
+                        <thead>
+                          <tr>
+                            <th scope="col">Days</th>
+                            <th scope="col">Opening Time</th>
+                            <th scope="col">Closing Time</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {facilityHours ? (
+                            facilityHours.schedule.map(([days, opens, closes]) => (
+                              <tr key={days}>
+                                <th scope="row" className="fw-normal">{days}</th>
+                                <td>{opens}</td>
+                                <td>{closes}</td>
+                              </tr>
+                            ))
+                          ) : (
+                            <tr>
+                              <td>?</td>
+                              <td>{bathroom.openingTime || 'Unavailable'}</td>
+                              <td>{bathroom.closingTime || 'Unavailable'}</td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                      {facilityHours && (facilityHours.note || facilityHours.source) && (
+                        <p className="small text-secondary mt-2 mb-0">
+                          {facilityHours.note}{' '}
+                          {facilityHours.source && <a href={facilityHours.source}>Check official hours</a>}
+                        </p>
+                      )}
                     </td>
                   </tr>
                   <tr>

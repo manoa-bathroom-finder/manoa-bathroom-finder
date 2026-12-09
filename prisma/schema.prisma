@@ -61,7 +61,8 @@ model Bathroom {
   building         String
   floor            String
   roomNumber       String?
-  // Added closing time in campus local time (HH:mm); null means unknown.
+  // Restroom-specific times in campus local time (HH:mm); null means unknown.
+  openingTime      String?
   closingTime      String?
   type             String            @default("Multi-Stall (Men & Women)")
   stallCount       Int?              @default(1)
