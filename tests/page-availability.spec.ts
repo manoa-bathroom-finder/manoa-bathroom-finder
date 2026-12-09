@@ -29,6 +29,7 @@ test('directory opens bathroom details', async ({ page }) => {
   await detailsLink.click();
 
   await expect(page).toHaveURL(/\/bathroom\/\d+$/);
+  await expect(page.getByRole('link', { name: 'Edit Restroom' })).toHaveCount(0);
   await expect(
     page.getByRole('heading', { name: 'All Bathroom Fields' }),
   ).toBeVisible();
@@ -88,8 +89,22 @@ test('retired template routes return 404', async ({ page }) => {
   for (const path of ['/add', '/list', '/edit/1']) {
     const response = await page.goto(`${BASE_URL}${path}`);
     expect(response?.status(), path).toBe(404);
+    await expect(page.getByText('Page not found', { exact: true })).toBeVisible();
   }
 });
+
+test('invalid bathroom ID displays the not-found page', async ({ page }) => {
+  await page.goto(`${BASE_URL}/bathroom/0`);
+  await expect(page.getByText('Page not found', { exact: true })).toBeVisible();
+});
+
+for (const path of ['/dashboard', '/admin']) {
+  test(`guest is redirected to sign in from ${path}`, async ({ page }) => {
+    await page.goto(`${BASE_URL}${path}`);
+    await expect(page).toHaveURL(`${BASE_URL}/auth/signin`);
+    await expect(page.getByRole('heading', { name: 'Sign In', exact: true })).toBeVisible();
+  });
+}
 
 // Added a check that registration fields display without creating an account.
 test('sign-up page displays its form', async ({ page }) => {
@@ -122,9 +137,9 @@ test('sign-out page displays confirmation', async ({ getUserPage }) => {
   await expect(
     page.getByRole('button', { name: 'Sign Out', exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: 'Cancel', exact: true }),
-  ).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(page).toHaveURL(`${BASE_URL}/`);
+  await expect(page.getByRole('button', { name: 'john@foo.com', exact: true })).toBeVisible();
 });
 
 // Added a check that the sign-in form displays.
