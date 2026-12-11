@@ -1100,7 +1100,7 @@ export default function UserDashboardClient({ data }: Props) {
                     disabled={data.bathrooms.length === 0}
                     onClick={() => handleRequestTypeSwitch('CORRECTION')}
                   >
-                    Suggest Correction
+                    Suggest Static Correction
                   </button>
                 </div>
 
