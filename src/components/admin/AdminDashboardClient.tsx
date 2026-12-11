@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Badge,
   Button,
@@ -9,6 +10,7 @@ import {
   Container,
   Form,
   InputGroup,
+  Modal,
   Nav,
   Row,
   Table,
@@ -51,6 +53,7 @@ export default function AdminDashboardClient({
   currentAdminEmail,
   initialEditingRestroomId,
 }: AdminDashboardClientProps) {
+  const router = useRouter();
   const [restrooms, setRestrooms] = useState<AdminRestroom[]>(initialRestrooms);
   const [reviews, setReviews] = useState<AdminReview[]>(initialReviews);
   const [requests, setRequests] = useState<AdminBathroomRequest[]>(initialRequests);
@@ -81,6 +84,10 @@ export default function AdminDashboardClient({
   const [editingRestroom, setEditingRestroom] =
   useState<AdminRestroom | null>(initialEditingRestroom);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  // Bathroom request preview state
+  const [previewRequest, setPreviewRequest] =
+    useState<AdminBathroomRequest | null>(null);
 
   // Live KPI metrics
   const kpis = useMemo(() => {
@@ -142,6 +149,8 @@ export default function AdminDashboardClient({
   const handleApproveRequest = async (req: AdminBathroomRequest) => {
     try {
       const { restroom, mode } = await approveBathroomRequestAction(req.id);
+      // Refresh the navbar count after updating the request status.
+      router.refresh();
       setRequests((prev) =>
         prev.map((item) =>
           item.id === req.id ? { ...item, status: 'APPROVED', bathroomId: restroom.id } : item,
@@ -169,6 +178,8 @@ export default function AdminDashboardClient({
   const handleRejectRequest = async (req: AdminBathroomRequest) => {
     try {
       await rejectBathroomRequestAction(req.id);
+      // Refresh the navbar count after updating the request status.
+      router.refresh();
       setRequests((prev) =>
         prev.map((item) => (item.id === req.id ? { ...item, status: 'REJECTED' } : item)),
       );
@@ -432,25 +443,35 @@ export default function AdminDashboardClient({
                     {req.notes && <p className="mb-0 text-dark small">{req.notes}</p>}
                   </div>
 
-                  {req.status === 'PENDING' && (
-                    <div className="d-flex flex-shrink-0 gap-2">
-                      <Button
-                        size="sm"
-                        variant="success"
-                        onClick={() => handleApproveRequest(req)}
-                      >
-                        <i className="fa-solid fa-check me-1" />
-                        {req.requestType === 'NEW_BATHROOM' ? 'Approve & Add' : 'Approve Changes'}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline-danger"
-                        onClick={() => handleRejectRequest(req)}
-                      >
-                        <i className="fa-solid fa-xmark me-1" /> Reject
-                      </Button>
-                    </div>
-                  )}
+                  <div className="d-flex flex-wrap flex-shrink-0 gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline-primary"
+                      onClick={() => setPreviewRequest(req)}
+                    >
+                      <i className="fa-solid fa-eye me-1" /> View Details
+                    </Button>
+
+                    {req.status === 'PENDING' && (
+                      <>
+                        <Button
+                          size="sm"
+                          variant="success"
+                          onClick={() => handleApproveRequest(req)}
+                        >
+                          <i className="fa-solid fa-check me-1" />
+                          {req.requestType === 'NEW_BATHROOM' ? 'Approve & Add' : 'Approve Changes'}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline-danger"
+                          onClick={() => handleRejectRequest(req)}
+                        >
+                          <i className="fa-solid fa-xmark me-1" /> Reject
+                        </Button>
+                      </>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
@@ -816,6 +837,139 @@ export default function AdminDashboardClient({
           </tbody>
         </Table>
       </Card>
+
+      {/* BATHROOM REQUEST PREVIEW MODAL */}
+      <Modal
+        show={Boolean(previewRequest)}
+        onHide={() => setPreviewRequest(null)}
+        size="lg"
+        centered
+        scrollable
+        aria-labelledby="request-preview-title"
+      >
+        <Modal.Header closeButton className="bg-light">
+          <Modal.Title id="request-preview-title" className="h5 fw-bold">
+            <i className="fa-solid fa-clipboard-check me-2 text-teal" />
+            Bathroom Request Details
+          </Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body>
+          {previewRequest && (
+            <>
+              <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <Badge
+                  bg={previewRequest.requestType === 'NEW_BATHROOM' ? 'info' : 'primary'}
+                >
+                  {previewRequest.requestType === 'NEW_BATHROOM' ? 'New Bathroom' : 'Change Request'}
+                </Badge>
+                {renderStatusBadge(previewRequest.status)}
+                <span className="small text-muted">Request #{previewRequest.id}</span>
+              </div>
+
+              <p className="small text-muted">
+                These are the submitted values for this request. Close this
+                preview to approve or reject a pending request.
+              </p>
+
+              <Table bordered responsive className="align-middle mb-0">
+                <tbody>
+                  <tr>
+                    <th className="bg-light" style={{ width: '220px' }}>Submitted By</th>
+                    <td className="text-break">{previewRequest.userEmail}</td>
+                  </tr>
+                  <tr>
+                    <th className="bg-light">Submitted On</th>
+                    <td>{previewRequest.createdAt}</td>
+                  </tr>
+                  <tr>
+                    <th className="bg-light">Target Restroom ID</th>
+                    <td>
+                      {previewRequest.requestType === 'CORRECTION'
+                        ? previewRequest.bathroomId ?? 'Unavailable'
+                        : 'New restroom'}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th className="bg-light">Building</th>
+                    <td className="text-break">{previewRequest.building}</td>
+                  </tr>
+                  <tr>
+                    <th className="bg-light">Floor</th>
+                    <td>{previewRequest.floor}</td>
+                  </tr>
+                  <tr>
+                    <th className="bg-light">Room Number</th>
+                    <td>{previewRequest.roomNumber || 'Not provided'}</td>
+                  </tr>
+                  <tr>
+                    <th className="bg-light">Restroom Type</th>
+                    <td>{previewRequest.type || 'Unknown'}</td>
+                  </tr>
+                  <tr>
+                    <th className="bg-light">Stall Count</th>
+                    <td>{previewRequest.stallCount ?? 'Unknown'}</td>
+                  </tr>
+                  <tr>
+                    <th className="bg-light">Last Renovated</th>
+                    <td>{previewRequest.lastRenovated ?? 'Not provided'}</td>
+                  </tr>
+                  <tr>
+                    <th className="bg-light">ADA Accessible</th>
+                    <td>
+                      {previewRequest.isAccessible === null
+                        ? 'Unknown'
+                        : previewRequest.isAccessible ? 'Yes' : 'No'}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th className="bg-light">Suggested Opening Time (Hawaiʻi)</th>
+                    <td>
+                      {previewRequest.openingTime ||
+                        (previewRequest.requestType === 'CORRECTION'
+                          ? 'No change suggested' : 'Not provided')}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th className="bg-light">Suggested Closing Time (Hawaiʻi)</th>
+                    <td>
+                      {previewRequest.closingTime ||
+                        (previewRequest.requestType === 'CORRECTION'
+                          ? 'No change suggested' : 'Not provided')}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th className="bg-light">Amenities</th>
+                    <td>
+                      {previewRequest.amenities.length > 0 ? (
+                        <div className="d-flex flex-wrap gap-1">
+                          {previewRequest.amenities.map((amenity) => (
+                            <Badge key={amenity} bg="light" text="dark" className="border">
+                              {amenity}
+                            </Badge>
+                          ))}
+                        </div>
+                      ) : <span className="text-muted">None listed</span>}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th className="bg-light">Notes / Directions</th>
+                    <td className="text-break" style={{ whiteSpace: 'pre-wrap' }}>
+                      {previewRequest.notes || 'No additional notes'}
+                    </td>
+                  </tr>
+                </tbody>
+              </Table>
+            </>
+          )}
+        </Modal.Body>
+
+        <Modal.Footer className="bg-light">
+          <Button variant="outline-secondary" onClick={() => setPreviewRequest(null)}>
+            Close Preview
+          </Button>
+        </Modal.Footer>
+      </Modal>
 
       {/* ADD / EDIT RESTROOM MODAL */}
       <RestroomFormModal

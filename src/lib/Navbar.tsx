@@ -37,7 +37,8 @@ const tabAtPointer = (event: PointerEvent<HTMLElement>) => {
   return tab && event.currentTarget.contains(tab) ? tab : null;
 };
 
-const NavBar = ({ pendingCount = 2 }: NavBarProps) => {
+// The layout supplies the pending request count from the database.
+const NavBar = ({ pendingCount = 0 }: NavBarProps) => {
     const { data: session } = useSession();
   const currentUser = session?.user?.email;
   // const userWithRole = session?.user as { email: string; randomKey: string };
