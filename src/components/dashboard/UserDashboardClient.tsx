@@ -7,12 +7,12 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import type { DashboardData } from '@/lib/dashboardData';
 import {
   createConditionReportAction,
-  createReviewAction,
   deleteConditionReportAction,
   deleteReviewAction,
   submitBathroomRequestAction,
   toggleFavoriteAction,
 } from '@/lib/dashboardActions';
+import { submitReviewWithPhotoAction } from '@/lib/bathroomPhotoActions';
 
 interface Props {
   data: DashboardData;
@@ -71,13 +71,16 @@ export default function UserDashboardClient({ data }: Props) {
   const [reportCondition, setReportCondition] = useState<string>(QUICK_CONDITIONS[0]);
   const [reportNote, setReportNote] = useState<string>('');
 
-  // Full 5-Star Review form state
+  // Full 5-Star Review + Photo form state
   const [reviewBathroomId, setReviewBathroomId] = useState<number>(data.bathrooms[0]?.id ?? 0);
   const [overallScore, setOverallScore] = useState<number>(5);
   const [cleanliness, setCleanliness] = useState<number>(5);
   const [odor, setOdor] = useState<number>(5);
   const [selectedTags, setSelectedTags] = useState<string[]>(['Clean Sinks']);
   const [reviewComment, setReviewComment] = useState<string>('');
+  const [reviewPhotoFile, setReviewPhotoFile] = useState<File | null>(null);
+  const [reviewPhotoLabel, setReviewPhotoLabel] = useState<string>('');
+  const [reviewPhotoPreview, setReviewPhotoPreview] = useState<string | null>(null);
 
   // Bathroom Request / Correction form state
   const [requestType, setRequestType] = useState<'NEW_BATHROOM' | 'CORRECTION'>('NEW_BATHROOM');
@@ -101,6 +104,19 @@ export default function UserDashboardClient({ data }: Props) {
     }
   }, [searchParams, router]);
 
+  const handleReviewFileChange = (file: File | null) => {
+    setReviewPhotoFile(file);
+    if (reviewPhotoPreview) URL.revokeObjectURL(reviewPhotoPreview);
+    setReviewPhotoPreview(file ? URL.createObjectURL(file) : null);
+    if (!file) setReviewPhotoLabel('');
+  };
+
+  const closeReviewModal = () => {
+    if (isPending) return;
+    handleReviewFileChange(null);
+    setShowReviewModal(false);
+  };
+
   const openReportForBathroom = (bathroomId?: number) => {
     if (bathroomId) setReportBathroomId(bathroomId);
     else if (!reportBathroomId && data.bathrooms[0]) setReportBathroomId(data.bathrooms[0].id);
@@ -112,6 +128,7 @@ export default function UserDashboardClient({ data }: Props) {
     if (bathroomId) setReviewBathroomId(bathroomId);
     else if (!reviewBathroomId && data.bathrooms[0]) setReviewBathroomId(data.bathrooms[0].id);
     setReviewComment('');
+    handleReviewFileChange(null);
     setShowReviewModal(true);
   };
 
@@ -204,18 +221,32 @@ export default function UserDashboardClient({ data }: Props) {
     if (!reviewBathroomId) return;
     startTransition(async () => {
       try {
-        await createReviewAction(data.user.email, {
-          bathroomId: reviewBathroomId,
-          overallScore,
-          cleanliness,
-          odor,
-          conditionTags: selectedTags,
-          comment: reviewComment,
-        });
+        const formData = new FormData();
+        formData.append('bathroomId', String(reviewBathroomId));
+        formData.append('overallScore', String(overallScore));
+        formData.append('cleanliness', String(cleanliness));
+        formData.append('odor', String(odor));
+        formData.append('conditionTags', JSON.stringify(selectedTags));
+        formData.append('comment', reviewComment);
+
+        if (reviewPhotoFile) {
+          formData.append('file', reviewPhotoFile);
+          formData.append('photoLabel', reviewPhotoLabel);
+        }
+
+        const result = await submitReviewWithPhotoAction(formData);
+        if (!result.ok) {
+          throw new Error(result.error);
+        }
+
+        handleReviewFileChange(null);
         setShowReviewModal(false);
+        router.refresh();
         setFeedback({
           type: 'success',
-          text: 'Review posted!',
+          text: reviewPhotoFile
+            ? 'Review and labeled photo posted!'
+            : 'Review posted!',
         });
       } catch (err) {
         setFeedback({
@@ -282,6 +313,18 @@ export default function UserDashboardClient({ data }: Props) {
         setFeedback({ type: 'danger', text: 'Failed to delete condition report.' });
       }
     });
+  };
+
+  const toggleReviewTag = (tag: string) => {
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
+    );
+  };
+
+  const toggleReqAmenity = (amenity: string) => {
+    setReqAmenities((prev) =>
+      prev.includes(amenity) ? prev.filter((a) => a !== amenity) : [...prev, amenity],
+    );
   };
 
   const favoritedIds = new Set(data.favorites.map((f) => f.id));
@@ -711,8 +754,11 @@ export default function UserDashboardClient({ data }: Props) {
             <form onSubmit={handleReportSubmit}>
               <div className="card-body">
                 <div className="mb-3">
-                  <label className="form-label small fw-bold">Campus Restroom</label>
+                  <label htmlFor="reportBathroomSelect" className="form-label small fw-bold">
+                    Campus Restroom
+                  </label>
                   <select
+                    id="reportBathroomSelect"
                     className="form-select"
                     value={reportBathroomId}
                     onChange={(e) => setReportBathroomId(Number(e.target.value))}
@@ -727,7 +773,7 @@ export default function UserDashboardClient({ data }: Props) {
                 </div>
 
                 <div className="mb-3">
-                  <label className="form-label small fw-bold">Current Condition</label>
+                  <div className="form-label small fw-bold">Current Condition</div>
                   <div className="d-flex flex-wrap gap-2">
                     {QUICK_CONDITIONS.map((cond) => (
                       <button
@@ -750,8 +796,11 @@ export default function UserDashboardClient({ data }: Props) {
                 </div>
 
                 <div className="mb-0">
-                  <label className="form-label small fw-bold">Optional Note</label>
+                  <label htmlFor="reportNoteInput" className="form-label small fw-bold">
+                    Optional Note
+                  </label>
                   <textarea
+                    id="reportNoteInput"
                     className="form-control"
                     rows={2}
                     placeholder="e.g., Left soap dispenser is empty, paper towels restocked."
@@ -782,13 +831,16 @@ export default function UserDashboardClient({ data }: Props) {
         </div>
       )}
 
-      {/* MODAL 2: WRITE 5-STAR REVIEW */}
+      {/* MODAL 2: WRITE 5-STAR REVIEW + PHOTO UPLOAD */}
       {showReviewModal && (
         <div
           className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
           style={{ backgroundColor: 'rgba(15, 23, 42, 0.6)', zIndex: 1050 }}
         >
-          <div className="card border-0 shadow-lg w-100" style={{ maxWidth: '520px' }}>
+          <div
+            className="card border-0 shadow-lg w-100"
+            style={{ maxWidth: '520px', maxHeight: '90vh', overflowY: 'auto' }}
+          >
             <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
               <h3 className="h6 fw-bold mb-0">
                 <i className="fa-solid fa-star text-warning me-2" />
@@ -797,16 +849,21 @@ export default function UserDashboardClient({ data }: Props) {
               <button
                 type="button"
                 className="btn-close btn-close-white"
-                onClick={() => setShowReviewModal(false)}
+                disabled={isPending}
+                onClick={closeReviewModal}
               />
             </div>
             <form onSubmit={handleReviewSubmit}>
               <div className="card-body">
                 <div className="mb-3">
-                  <label className="form-label small fw-bold">Campus Restroom</label>
+                  <label htmlFor="reviewBathroomSelect" className="form-label small fw-bold">
+                    Campus Restroom
+                  </label>
                   <select
+                    id="reviewBathroomSelect"
                     className="form-select"
                     value={reviewBathroomId}
+                    disabled={isPending}
                     onChange={(e) => setReviewBathroomId(Number(e.target.value))}
                     required
                   >
@@ -818,26 +875,36 @@ export default function UserDashboardClient({ data }: Props) {
                   </select>
                 </div>
 
+                {/* Ratings Row */}
                 <div className="row g-2 mb-3">
                   <div className="col-4">
-                    <label className="form-label small fw-bold">Overall (1–5)</label>
+                    <label htmlFor="reviewOverallSelect" className="form-label small fw-bold">
+                      Overall (1–5)
+                    </label>
                     <select
-                      className="form-select"
+                      id="reviewOverallSelect"
+                      className="form-select form-select-sm"
                       value={overallScore}
+                      disabled={isPending}
                       onChange={(e) => setOverallScore(Number(e.target.value))}
                     >
                       {[5, 4, 3, 2, 1].map((n) => (
                         <option key={n} value={n}>
-                          {n} ★
+                          ★ {n}
                         </option>
                       ))}
                     </select>
                   </div>
+
                   <div className="col-4">
-                    <label className="form-label small fw-bold">Cleanliness (1–5)</label>
+                    <label htmlFor="reviewCleanlinessSelect" className="form-label small fw-bold">
+                      Cleanliness
+                    </label>
                     <select
-                      className="form-select"
+                      id="reviewCleanlinessSelect"
+                      className="form-select form-select-sm"
                       value={cleanliness}
+                      disabled={isPending}
                       onChange={(e) => setCleanliness(Number(e.target.value))}
                     >
                       {[5, 4, 3, 2, 1].map((n) => (
@@ -847,11 +914,16 @@ export default function UserDashboardClient({ data }: Props) {
                       ))}
                     </select>
                   </div>
+
                   <div className="col-4">
-                    <label className="form-label small fw-bold">Freshness/Odor (1–5)</label>
+                    <label htmlFor="reviewOdorSelect" className="form-label small fw-bold">
+                      Odor
+                    </label>
                     <select
-                      className="form-select"
+                      id="reviewOdorSelect"
+                      className="form-select form-select-sm"
                       value={odor}
+                      disabled={isPending}
                       onChange={(e) => setOdor(Number(e.target.value))}
                     >
                       {[5, 4, 3, 2, 1].map((n) => (
@@ -863,23 +935,22 @@ export default function UserDashboardClient({ data }: Props) {
                   </div>
                 </div>
 
+                {/* Condition Tags */}
                 <div className="mb-3">
-                  <label className="form-label small fw-bold">Tags</label>
-                  <div className="d-flex flex-wrap gap-2">
+                  <div className="form-label small fw-bold">Condition Tags</div>
+                  <div className="d-flex flex-wrap gap-1">
                     {CONDITION_TAGS.map((tag) => {
                       const active = selectedTags.includes(tag);
                       return (
                         <button
                           key={tag}
                           type="button"
+                          disabled={isPending}
+                          onClick={() => toggleReviewTag(tag)}
                           className={`btn btn-sm ${
                             active ? 'btn-dark' : 'btn-outline-secondary'
                           }`}
-                          onClick={() =>
-                            setSelectedTags((prev) =>
-                              prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
-                            )
-                          }
+                          style={{ fontSize: '0.75rem' }}
                         >
                           {tag}
                         </button>
@@ -888,22 +959,86 @@ export default function UserDashboardClient({ data }: Props) {
                   </div>
                 </div>
 
-                <div className="mb-0">
-                  <label className="form-label small fw-bold">Written Review</label>
+                {/* Comment */}
+                <div className="mb-3">
+                  <label htmlFor="dashboardReviewComment" className="form-label small fw-bold">
+                    Comment
+                  </label>
                   <textarea
+                    id="dashboardReviewComment"
                     className="form-control"
                     rows={3}
-                    placeholder="Share details about cleanliness, stall availability, or supplies..."
+                    placeholder="Share details about cleanliness, supplies, or accessibility..."
                     value={reviewComment}
+                    disabled={isPending}
                     onChange={(e) => setReviewComment(e.target.value)}
                   />
                 </div>
+
+                {/* Optional Photo Upload & Label */}
+                <div className="border rounded p-3 bg-light">
+                  <label
+                    htmlFor="dashboardReviewPhotoInput"
+                    className="form-label small fw-bold mb-1"
+                  >
+                    Attach a Photo (Optional — JPG, PNG, WebP, max 5 MB)
+                  </label>
+                  <input
+                    id="dashboardReviewPhotoInput"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="form-control form-control-sm mb-2"
+                    disabled={isPending}
+                    onChange={(e) => handleReviewFileChange(e.target.files?.[0] ?? null)}
+                  />
+
+                  <label
+                    htmlFor="dashboardReviewPhotoLabel"
+                    className="form-label small fw-bold mb-1"
+                  >
+                    Photo Label
+                  </label>
+                  <input
+                    id="dashboardReviewPhotoLabel"
+                    type="text"
+                    maxLength={80}
+                    className="form-control form-control-sm"
+                    placeholder="e.g., Sink counter, Entrance door, Stall #1"
+                    value={reviewPhotoLabel}
+                    disabled={isPending || !reviewPhotoFile}
+                    onChange={(e) => setReviewPhotoLabel(e.target.value)}
+                  />
+
+                  {reviewPhotoPreview && (
+                    <div className="mt-2 text-center">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={reviewPhotoPreview}
+                        alt="Selected bathroom photo preview"
+                        className="img-fluid rounded border"
+                        style={{ maxHeight: '160px', objectFit: 'contain' }}
+                      />
+                      <div>
+                        <button
+                          type="button"
+                          className="btn btn-link btn-sm text-danger p-0 mt-1"
+                          disabled={isPending}
+                          onClick={() => handleReviewFileChange(null)}
+                        >
+                          Remove photo
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
+
               <div className="card-footer bg-light d-flex justify-content-end gap-2">
                 <button
                   type="button"
                   className="btn btn-outline-secondary"
-                  onClick={() => setShowReviewModal(false)}
+                  disabled={isPending}
+                  onClick={closeReviewModal}
                 >
                   Cancel
                 </button>
@@ -913,7 +1048,7 @@ export default function UserDashboardClient({ data }: Props) {
                   style={{ backgroundColor: '#0d9488' }}
                   disabled={isPending}
                 >
-                  {isPending ? 'Submitting...' : 'Submit Review'}
+                  {isPending ? 'Submitting...' : 'Post Review'}
                 </button>
               </div>
             </form>
@@ -921,28 +1056,32 @@ export default function UserDashboardClient({ data }: Props) {
         </div>
       )}
 
-      {/* MODAL 3: PROPOSE NEW BATHROOM OR CORRECTION */}
+      {/* MODAL 3: PROPOSE NEW BATHROOM / CORRECTION */}
       {showRequestModal && (
         <div
-          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3 overflow-auto"
+          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
           style={{ backgroundColor: 'rgba(15, 23, 42, 0.6)', zIndex: 1050 }}
         >
-          <div className="card border-0 shadow-lg w-100 my-auto" style={{ maxWidth: '580px' }}>
+          <div
+            className="card border-0 shadow-lg w-100"
+            style={{ maxWidth: '580px', maxHeight: '90vh', overflowY: 'auto' }}
+          >
             <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
               <h3 className="h6 fw-bold mb-0">
-                <i className="fa-solid fa-pen-to-square me-2" />
-                Submit Restroom Proposal or Correction
+                <i className="fa-solid fa-plus me-2" />
+                Propose New Bathroom or Correction
               </h3>
               <button
                 type="button"
                 className="btn-close btn-close-white"
+                disabled={isPending}
                 onClick={() => setShowRequestModal(false)}
               />
             </div>
 
             <form onSubmit={handleRequestSubmit}>
               <div className="card-body">
-                {/* Toggle Request Mode */}
+                {/* Request Mode Toggle */}
                 <div className="btn-group w-100 mb-3" role="group">
                   <button
                     type="button"
@@ -951,7 +1090,7 @@ export default function UserDashboardClient({ data }: Props) {
                     }`}
                     onClick={() => handleRequestTypeSwitch('NEW_BATHROOM')}
                   >
-                    Propose New Bathroom
+                    New Restroom Location
                   </button>
                   <button
                     type="button"
@@ -961,15 +1100,18 @@ export default function UserDashboardClient({ data }: Props) {
                     disabled={data.bathrooms.length === 0}
                     onClick={() => handleRequestTypeSwitch('CORRECTION')}
                   >
-                    Suggest Static Correction
+                    Suggest Correction
                   </button>
                 </div>
 
-                {requestType === 'CORRECTION' && data.bathrooms.length > 0 && (
+                {requestType === 'CORRECTION' && (
                   <div className="mb-3">
-                    <label className="form-label small fw-bold">Existing Restroom to Correct</label>
+                    <label htmlFor="targetBathroomSelect" className="form-label small fw-bold">
+                      Select Existing Restroom
+                    </label>
                     <select
-                      className="form-select"
+                      id="targetBathroomSelect"
+                      className="form-select form-select-sm"
                       value={targetBathroomId}
                       onChange={(e) => handleTargetBathroomChange(Number(e.target.value))}
                     >
@@ -984,33 +1126,42 @@ export default function UserDashboardClient({ data }: Props) {
 
                 <div className="row g-2 mb-3">
                   <div className="col-md-6">
-                    <label className="form-label small fw-bold">Building Name *</label>
+                    <label htmlFor="reqBuildingInput" className="form-label small fw-bold">
+                      Building Name
+                    </label>
                     <input
+                      id="reqBuildingInput"
                       type="text"
-                      className="form-control"
+                      className="form-control form-control-sm"
                       placeholder="e.g., Hamilton Library"
                       value={reqBuilding}
                       onChange={(e) => setReqBuilding(e.target.value)}
                       required
                     />
                   </div>
-                  <div className="col-md-3">
-                    <label className="form-label small fw-bold">Floor *</label>
+                  <div className="col-6 col-md-3">
+                    <label htmlFor="reqFloorInput" className="form-label small fw-bold">
+                      Floor
+                    </label>
                     <input
+                      id="reqFloorInput"
                       type="text"
-                      className="form-control"
+                      className="form-control form-control-sm"
                       placeholder="e.g., 2"
                       value={reqFloor}
                       onChange={(e) => setReqFloor(e.target.value)}
                       required
                     />
                   </div>
-                  <div className="col-md-3">
-                    <label className="form-label small fw-bold">Room #</label>
+                  <div className="col-6 col-md-3">
+                    <label htmlFor="reqRoomInput" className="form-label small fw-bold">
+                      Room #
+                    </label>
                     <input
+                      id="reqRoomInput"
                       type="text"
-                      className="form-control"
-                      placeholder="e.g., 204"
+                      className="form-control form-control-sm"
+                      placeholder="Optional"
                       value={reqRoomNumber}
                       onChange={(e) => setReqRoomNumber(e.target.value)}
                     />
@@ -1019,36 +1170,46 @@ export default function UserDashboardClient({ data }: Props) {
 
                 <div className="row g-2 mb-3">
                   <div className="col-md-6">
-                    <label className="form-label small fw-bold">Restroom Type</label>
+                    <label htmlFor="reqTypeSelect" className="form-label small fw-bold">
+                      Restroom Type
+                    </label>
                     <select
-                      className="form-select"
+                      id="reqTypeSelect"
+                      className="form-select form-select-sm"
                       value={reqType}
                       onChange={(e) => setReqType(e.target.value)}
                     >
                       <option value="Multi-Stall (Men & Women)">Multi-Stall (Men & Women)</option>
-                      <option value="Single-Occupancy All-Gender">Single-Occupancy All-Gender</option>
-                      <option value="Men's Multi-Stall">Men&apos;s Multi-Stall</option>
-                      <option value="Women's Multi-Stall">Women&apos;s Multi-Stall</option>
+                      <option value="Single-Stall / Gender-Neutral">
+                        Single-Stall / Gender-Neutral
+                      </option>
+                      <option value="Men Only">Men Only</option>
+                      <option value="Women Only">Women Only</option>
                     </select>
                   </div>
-                  <div className="col-md-3">
-                    <label className="form-label small fw-bold">Stall Count</label>
+                  <div className="col-6 col-md-3">
+                    <label htmlFor="reqStallCountInput" className="form-label small fw-bold">
+                      Stalls
+                    </label>
                     <input
+                      id="reqStallCountInput"
                       type="number"
                       min={1}
-                      max={30}
-                      className="form-control"
+                      className="form-control form-control-sm"
                       value={reqStallCount}
-                      onChange={(e) => setReqStallCount(Number(e.target.value))}
+                      onChange={(e) => setReqStallCount(Number(e.target.value) || 1)}
                     />
                   </div>
-                  <div className="col-md-3">
-                    <label className="form-label small fw-bold">Renovated Year</label>
+                  <div className="col-6 col-md-3">
+                    <label htmlFor="reqRenovatedInput" className="form-label small fw-bold">
+                      Renovated Yr
+                    </label>
                     <input
+                      id="reqRenovatedInput"
                       type="number"
                       min={1950}
                       max={2030}
-                      className="form-control"
+                      className="form-control form-control-sm"
                       placeholder="e.g., 2022"
                       value={reqLastRenovated}
                       onChange={(e) => setReqLastRenovated(e.target.value)}
@@ -1056,72 +1217,62 @@ export default function UserDashboardClient({ data }: Props) {
                   </div>
                 </div>
 
-                {/* Suggested hours are applied only after admin approval. */}
                 <div className="row g-2 mb-3">
-                  <div className="col-md-6">
-                    <label htmlFor="req-opening-time" className="form-label small fw-bold">
-                      Opening Time
+                  <div className="col-6">
+                    <label htmlFor="reqOpeningInput" className="form-label small fw-bold">
+                      Opening Time (Optional)
                     </label>
                     <input
-                      id="req-opening-time"
-                      type="time"
-                      className="form-control"
+                      id="reqOpeningInput"
+                      type="text"
+                      className="form-control form-control-sm"
+                      placeholder="e.g., 7:00 AM"
                       value={reqOpeningTime}
                       onChange={(e) => setReqOpeningTime(e.target.value)}
                     />
                   </div>
-                  <div className="col-md-6">
-                    <label htmlFor="req-closing-time" className="form-label small fw-bold">
-                      Closing Time
+                  <div className="col-6">
+                    <label htmlFor="reqClosingInput" className="form-label small fw-bold">
+                      Closing Time (Optional)
                     </label>
                     <input
-                      id="req-closing-time"
-                      type="time"
-                      className="form-control"
+                      id="reqClosingInput"
+                      type="text"
+                      className="form-control form-control-sm"
+                      placeholder="e.g., 10:00 PM"
                       value={reqClosingTime}
                       onChange={(e) => setReqClosingTime(e.target.value)}
                     />
-                  </div>
-                  <div className="col-12">
-                    <small className="text-muted">
-                      Use Hawaiʻi local time. Leave blank if unknown or no change is needed.
-                      Suggested hours require admin approval.
-                    </small>
                   </div>
                 </div>
 
                 <div className="form-check mb-3">
                   <input
-                    id="req-accessible"
+                    id="reqAccessibleCheck"
                     type="checkbox"
                     className="form-check-input"
                     checked={reqAccessible}
                     onChange={(e) => setReqAccessible(e.target.checked)}
                   />
-                  <label htmlFor="req-accessible" className="form-check-label small fw-semibold">
-                    ADA Wheelchair Accessible
+                  <label htmlFor="reqAccessibleCheck" className="form-check-label small fw-semibold">
+                    ADA Accessible
                   </label>
                 </div>
 
                 <div className="mb-3">
-                  <label className="form-label small fw-bold">Amenities</label>
-                  <div className="d-flex flex-wrap gap-2">
+                  <div className="form-label small fw-bold">Amenities</div>
+                  <div className="d-flex flex-wrap gap-1">
                     {AMENITY_OPTIONS.map((amenity) => {
                       const active = reqAmenities.includes(amenity);
                       return (
                         <button
                           key={amenity}
                           type="button"
+                          onClick={() => toggleReqAmenity(amenity)}
                           className={`btn btn-sm ${
                             active ? 'btn-dark' : 'btn-outline-secondary'
                           }`}
-                          onClick={() =>
-                            setReqAmenities((prev) =>
-                              prev.includes(amenity)
-                                ? prev.filter((a) => a !== amenity)
-                                : [...prev, amenity],
-                            )
-                          }
+                          style={{ fontSize: '0.75rem' }}
                         >
                           {amenity}
                         </button>
@@ -1131,11 +1282,14 @@ export default function UserDashboardClient({ data }: Props) {
                 </div>
 
                 <div className="mb-0">
-                  <label className="form-label small fw-bold">Notes / Location Details</label>
+                  <label htmlFor="reqNotesInput" className="form-label small fw-bold">
+                    Additional Notes / Directions
+                  </label>
                   <textarea
-                    className="form-control"
+                    id="reqNotesInput"
+                    className="form-control form-control-sm"
                     rows={2}
-                    placeholder="e.g., Located near the north stairwell; updated stall count from 2 to 4."
+                    placeholder="e.g., Located near the north stairwell past the vending machines."
                     value={reqNotes}
                     onChange={(e) => setReqNotes(e.target.value)}
                   />
@@ -1146,6 +1300,7 @@ export default function UserDashboardClient({ data }: Props) {
                 <button
                   type="button"
                   className="btn btn-outline-secondary"
+                  disabled={isPending}
                   onClick={() => setShowRequestModal(false)}
                 >
                   Cancel
@@ -1156,7 +1311,7 @@ export default function UserDashboardClient({ data }: Props) {
                   style={{ backgroundColor: '#0d9488' }}
                   disabled={isPending}
                 >
-                  {isPending ? 'Submitting...' : 'Submit for Admin Approval'}
+                  {isPending ? 'Sending...' : 'Submit to Admin Queue'}
                 </button>
               </div>
             </form>

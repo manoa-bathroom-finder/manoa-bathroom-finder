@@ -27,6 +27,7 @@ model User {
   bathroomRequests BathroomRequest[]
   favorites        Favorite[]
   isSuspended      Boolean           @default(false)
+  photos           BathroomPhoto[]
 }
 
 enum Condition {
@@ -75,6 +76,8 @@ model Bathroom {
   conditionReports ConditionReport[]
   requests         BathroomRequest[]
   imageUrl         String?
+  imageUrls        String[]          @default([])
+  photos           BathroomPhoto[]
   latitude  Float?
   longitude Float?
 }
@@ -92,6 +95,20 @@ model Review {
   bathroomId    Int
   user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   bathroom      Bathroom       @relation(fields: [bathroomId], references: [id], onDelete: Cascade)
+  photos           BathroomPhoto[]
+}
+
+model BathroomPhoto {
+  id         Int      @id @default(autoincrement())
+  url        String
+  label      String?
+  createdAt  DateTime @default(now())
+  bathroomId Int
+  userId     Int
+  reviewId   Int?
+  bathroom   Bathroom @relation(fields: [bathroomId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  review     Review?  @relation(fields: [reviewId], references: [id], onDelete: SetNull)
 }
 
 model Favorite {
