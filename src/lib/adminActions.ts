@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { AdminRestroom, RestroomFormValues, ReviewStatus } from '@/types/admin';
+import { del } from '@vercel/blob';
 
 async function requireAdmin() {
   const session = await auth();
@@ -235,5 +236,67 @@ export async function toggleUserSuspensionAction(userId: number, isSuspended: bo
   });
 
   revalidatePath('/admin');
+  return { ok: true };
+}
+
+export async function deleteBathroomImageAction(
+  bathroomId: number,
+  target: string | { photoId?: number; url: string },
+) {
+  await requireAdmin();
+
+  const targetUrl = typeof target === 'string' ? target : target.url;
+  const targetPhotoId = typeof target === 'string' ? undefined : target.photoId;
+
+  const bathroom = await prisma.bathroom.findUnique({
+    where: { id: bathroomId },
+    select: { imageUrl: true, imageUrls: true },
+  });
+
+  if (!bathroom) {
+    throw new Error('Bathroom not found.');
+  }
+
+  if (targetPhotoId) {
+    await prisma.bathroomPhoto.deleteMany({
+      where: { id: targetPhotoId, bathroomId },
+    });
+  } else if (targetUrl) {
+    await prisma.bathroomPhoto.deleteMany({
+      where: { url: targetUrl, bathroomId },
+    });
+  }
+
+  const remainingLegacyUrls = bathroom.imageUrls.filter(
+    (u) => u !== targetUrl,
+  );
+
+  let nextPrimaryImage = bathroom.imageUrl;
+  if (bathroom.imageUrl === targetUrl) {
+    const nextPhoto = await prisma.bathroomPhoto.findFirst({
+      where: { bathroomId },
+      orderBy: { createdAt: 'asc' },
+      select: { url: true },
+    });
+    nextPrimaryImage = nextPhoto?.url ?? remainingLegacyUrls[0] ?? null;
+  }
+
+  await prisma.bathroom.update({
+    where: { id: bathroomId },
+    data: {
+      imageUrls: remainingLegacyUrls,
+      imageUrl: nextPrimaryImage,
+    },
+  });
+
+  if (targetUrl && targetUrl.includes('blob.vercel-storage.com')) {
+    await del(targetUrl).catch(() => null);
+  }
+
+  revalidatePath(`/bathroom/${bathroomId}`);
+  revalidatePath('/bathroom');
+  revalidatePath('/admin');
+  revalidatePath('/dashboard');
+
   return { ok: true };
 }

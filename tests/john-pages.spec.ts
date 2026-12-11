@@ -18,7 +18,7 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
     customUserPage.getByRole('link', { name: /manoa-bathroom-finder/i })
   ).toBeVisible({ timeout: 5000 });
   await expect(
-    customUserPage.getByRole('link', { name: 'Restroom Directory' })
+    customUserPage.getByRole('link', { name: 'Home' })
   ).toBeVisible({ timeout: 5000 });
   await expect(
     customUserPage.getByRole('link', { name: 'Interactive Map' })

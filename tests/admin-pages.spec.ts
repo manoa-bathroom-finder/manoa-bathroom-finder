@@ -18,7 +18,7 @@ test('test access to admin page', async ({ getUserPage }) => {
     adminPage.getByRole('link', { name: /manoa-bathroom-finder/i })
   ).toBeVisible({ timeout: 5000 });
   await expect(
-    adminPage.getByRole('link', { name: 'Restroom Directory' })
+    adminPage.getByRole('link', { name: 'Home' })
   ).toBeVisible({ timeout: 5000 });
   await expect(
     adminPage.getByRole('link', { name: 'Interactive Map' })

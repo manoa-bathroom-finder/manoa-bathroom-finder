@@ -168,7 +168,7 @@ const NavBar = ({ pendingCount = 2 }: NavBarProps) => {
               }`}
               style={pathName === '/' ? { color: '#0f766e' } : undefined}
             >
-              <i className="fa-solid fa-border-all me-1" /> Restroom Directory
+              <i className="fa-solid fa-border-all me-1" /> Home
             </Nav.Link>
 
             <Nav.Link

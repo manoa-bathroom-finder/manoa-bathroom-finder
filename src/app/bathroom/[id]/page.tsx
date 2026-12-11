@@ -3,6 +3,9 @@ import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { getFacilityHours } from '@/lib/restroomHours';
 import { auth } from '@/lib/auth';
+import BathroomPhotoGallery, {
+  BathroomPhotoItem,
+} from '@/components/bathroom/BathroomPhotoGallery';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,6 +34,12 @@ export default async function BathroomDetailPage({
         orderBy: { createdAt: 'desc' },
         take: 10,
       },
+      photos: {
+        orderBy: { createdAt: 'desc' },
+        include: {
+          user: { select: { email: true } },
+        },
+      },
     },
   });
 
@@ -38,17 +47,42 @@ export default async function BathroomDetailPage({
     notFound();
   }
 
-  // Show the edit shortcut only to signed-in administrators.
   const session = await auth();
   const userWithRole = session?.user as
     | { email?: string; randomKey?: string; role?: string }
     | undefined;
   const role = userWithRole?.randomKey ?? userWithRole?.role;
-  const isAdmin = Boolean(session?.user?.email) && role === 'ADMIN';
+  const isSignedIn = Boolean(session?.user?.email);
+  const isAdmin = isSignedIn && role === 'ADMIN';
 
-  const facilityHours = bathroom.openingTime || bathroom.closingTime
-    ? undefined
-    : getFacilityHours(bathroom);
+  const trackedUrls = new Set(bathroom.photos.map((p) => p.url));
+  const legacyUrls = Array.from(
+    new Set([
+      ...(bathroom.imageUrl ? [bathroom.imageUrl] : []),
+      ...(bathroom.imageUrls ?? []),
+    ]),
+  ).filter((url) => !trackedUrls.has(url));
+
+  const galleryPhotos: BathroomPhotoItem[] = [
+    ...bathroom.photos.map((p) => ({
+      id: p.id,
+      url: p.url,
+      label: p.label,
+      uploadedBy: p.user.email,
+      createdAt: p.createdAt.toISOString(),
+    })),
+    ...legacyUrls.map((url) => ({
+      url,
+      label: null,
+      uploadedBy: 'Campus Staff / Legacy',
+      createdAt: null,
+    })),
+  ];
+
+  const facilityHours =
+    bathroom.openingTime || bathroom.closingTime
+      ? undefined
+      : getFacilityHours(bathroom);
 
   const reviewCount = bathroom.reviews.length;
   const avgOverall =
@@ -85,7 +119,6 @@ export default async function BathroomDetailPage({
             ← Back to All Bathrooms
           </Link>
 
-          {/* Admin shortcut to the existing restroom edit form */}
           {isAdmin && (
             <Link
               href={`/admin?edit=${bathroom.id}`}
@@ -96,23 +129,17 @@ export default async function BathroomDetailPage({
           )}
         </div>
 
+        {/* Photo Gallery & Admin Single-Image Delete */}
+        <BathroomPhotoGallery
+          bathroomId={bathroom.id}
+          building={bathroom.building}
+          floor={bathroom.floor}
+          photos={galleryPhotos}
+          isAdmin={isAdmin}
+        />
+
         {/* Main Bathroom Detail Card */}
         <div className="card border shadow-sm overflow-hidden mb-4">
-          {/* Show image ONLY if imageUrl is populated */}
-          {bathroom.imageUrl && (
-            <div style={{ maxHeight: '380px', overflow: 'hidden' }}>
-              <img
-                src={bathroom.imageUrl}
-                alt={`${bathroom.building} Floor ${bathroom.floor} restroom`}
-                style={{
-                  width: '100%',
-                  height: '380px',
-                  objectFit: 'cover',
-                }}
-              />
-            </div>
-          )}
-
           <div className="card-body p-4 p-md-5">
             {/* Title & Status Badges */}
             <div className="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-3 mb-4 border-bottom">
@@ -193,7 +220,7 @@ export default async function BathroomDetailPage({
                         {facilityHours
                           ? facilityHours.label
                           : 'Restroom hours'}
-                        {' ? Hawai?i time'}
+                        {' • Hawaiʻi time'}
                       </p>
                       <table className="table table-sm mb-0">
                         <thead>
@@ -205,28 +232,37 @@ export default async function BathroomDetailPage({
                         </thead>
                         <tbody>
                           {facilityHours ? (
-                            facilityHours.schedule.map(([days, opens, closes]) => (
-                              <tr key={days}>
-                                <th scope="row" className="fw-normal">{days}</th>
-                                <td>{opens}</td>
-                                <td>{closes}</td>
-                              </tr>
-                            ))
+                            facilityHours.schedule.map(
+                              ([days, opens, closes]) => (
+                                <tr key={days}>
+                                  <th scope="row" className="fw-normal">
+                                    {days}
+                                  </th>
+                                  <td>{opens}</td>
+                                  <td>{closes}</td>
+                                </tr>
+                              ),
+                            )
                           ) : (
                             <tr>
-                              <td>?</td>
+                              <td>—</td>
                               <td>{bathroom.openingTime || 'Unavailable'}</td>
                               <td>{bathroom.closingTime || 'Unavailable'}</td>
                             </tr>
                           )}
                         </tbody>
                       </table>
-                      {facilityHours && (facilityHours.note || facilityHours.source) && (
-                        <p className="small text-secondary mt-2 mb-0">
-                          {facilityHours.note}{' '}
-                          {facilityHours.source && <a href={facilityHours.source}>Check official hours</a>}
-                        </p>
-                      )}
+                      {facilityHours &&
+                        (facilityHours.note || facilityHours.source) && (
+                          <p className="small text-secondary mt-2 mb-0">
+                            {facilityHours.note}{' '}
+                            {facilityHours.source && (
+                              <a href={facilityHours.source}>
+                                Check official hours
+                              </a>
+                            )}
+                          </p>
+                        )}
                     </td>
                   </tr>
                   <tr>
@@ -236,7 +272,11 @@ export default async function BathroomDetailPage({
                   <tr>
                     <th className="bg-light text-secondary">Stall Count</th>
                     <td>
-                      {bathroom.stallCount === null ? 'Unknown' : `${bathroom.stallCount} ${bathroom.stallCount === 1 ? 'stall' : 'stalls'}`}
+                      {bathroom.stallCount === null
+                        ? 'Unknown'
+                        : `${bathroom.stallCount} ${
+                            bathroom.stallCount === 1 ? 'stall' : 'stalls'
+                          }`}
                     </td>
                   </tr>
                   <tr>
@@ -245,7 +285,13 @@ export default async function BathroomDetailPage({
                   </tr>
                   <tr>
                     <th className="bg-light text-secondary">ADA Accessible</th>
-                    <td>{bathroom.isAccessible === null ? 'Unknown' : bathroom.isAccessible ? 'Yes' : 'No'}</td>
+                    <td>
+                      {bathroom.isAccessible === null
+                        ? 'Unknown'
+                        : bathroom.isAccessible
+                          ? 'Yes'
+                          : 'No'}
+                    </td>
                   </tr>
                   <tr>
                     <th className="bg-light text-secondary">Amenities</th>
@@ -288,8 +334,21 @@ export default async function BathroomDetailPage({
         <div className="row g-4">
           <div className="col-12 col-lg-6">
             <div className="card border shadow-sm h-100">
-              <div className="card-header bg-white fw-bold">
-                Approved Community Reviews ({reviewCount})
+              <div className="card-header bg-white d-flex justify-content-between align-items-center">
+                <span className="fw-bold">
+                  Approved Community Reviews ({reviewCount})
+                </span>
+                {isSignedIn ? (
+                  <Link
+                    href="/dashboard"
+                    className="btn btn-sm text-white fw-semibold"
+                    style={{ backgroundColor: '#0d9488' }}
+                  >
+                    + Write a Review
+                  </Link>
+                ) : (
+                  <small className="text-muted">Sign in to review</small>
+                )}
               </div>
               {bathroom.reviews.length === 0 ? (
                 <div className="card-body text-muted small">
