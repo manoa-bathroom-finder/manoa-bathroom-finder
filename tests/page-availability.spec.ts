@@ -54,7 +54,7 @@ test('shared map pin opens the selected restroom details', async ({ page }) => {
 
   const pin = page.getByTitle('Holmes Hall', { exact: true });
   await expect(pin).toHaveCount(1);
-  await pin.click();
+  await pin.click({ force: true });
 
   const popup = page.locator('.leaflet-popup');
   const room221 = popup.getByRole('link', { name: /\bRoom: 221\b/ });

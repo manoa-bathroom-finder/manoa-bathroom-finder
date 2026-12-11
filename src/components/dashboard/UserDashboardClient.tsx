@@ -1048,7 +1048,7 @@ export default function UserDashboardClient({ data }: Props) {
                   style={{ backgroundColor: '#0d9488' }}
                   disabled={isPending}
                 >
-                  {isPending ? 'Submitting...' : 'Post Review'}
+                  {isPending ? 'Submitting...' : 'Submit Review'}
                 </button>
               </div>
             </form>
@@ -1161,7 +1161,7 @@ export default function UserDashboardClient({ data }: Props) {
                       id="reqRoomInput"
                       type="text"
                       className="form-control form-control-sm"
-                      placeholder="Optional"
+                      placeholder="e.g., 204"
                       value={reqRoomNumber}
                       onChange={(e) => setReqRoomNumber(e.target.value)}
                     />
@@ -1311,7 +1311,7 @@ export default function UserDashboardClient({ data }: Props) {
                   style={{ backgroundColor: '#0d9488' }}
                   disabled={isPending}
                 >
-                  {isPending ? 'Sending...' : 'Submit to Admin Queue'}
+                  {isPending ? 'Sending...' : 'Submit for Admin Approval'}
                 </button>
               </div>
             </form>
