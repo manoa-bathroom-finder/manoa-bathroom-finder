@@ -6,6 +6,7 @@ import { auth } from '@/lib/auth';
 import BathroomPhotoGallery, {
   BathroomPhotoItem,
 } from '@/components/bathroom/BathroomPhotoGallery';
+import BathroomContributionForms from '@/components/bathroom/BathroomContributionForms';
 
 export const dynamic = 'force-dynamic';
 
@@ -330,6 +331,30 @@ export default async function BathroomDetailPage({
           </div>
         </div>
 
+        {/* Review & Correction Forms */}
+        {session?.user?.email ? (
+          <BathroomContributionForms
+            userEmail={session.user.email}
+            bathroom={{
+              id: bathroom.id,
+              building: bathroom.building,
+              floor: bathroom.floor,
+              roomNumber: bathroom.roomNumber,
+              type: bathroom.type,
+              stallCount: bathroom.stallCount,
+              lastRenovated: bathroom.lastRenovated,
+              isAccessible: bathroom.isAccessible,
+              amenities: bathroom.amenities,
+              notes: bathroom.notes,
+            }}
+          />
+        ) : (
+          <div className="alert alert-light border mb-4">
+            <Link href="/auth/signin">Sign in</Link> to write a review or
+            suggest a correction for this restroom.
+          </div>
+        )}
+
         {/* Reviews & Live Condition Reports */}
         <div className="row g-4">
           <div className="col-12 col-lg-6">
@@ -338,17 +363,6 @@ export default async function BathroomDetailPage({
                 <span className="fw-bold">
                   Approved Community Reviews ({reviewCount})
                 </span>
-                {isSignedIn ? (
-                  <Link
-                    href="/dashboard"
-                    className="btn btn-sm text-white fw-semibold"
-                    style={{ backgroundColor: '#0d9488' }}
-                  >
-                    + Write a Review
-                  </Link>
-                ) : (
-                  <small className="text-muted">Sign in to review</small>
-                )}
               </div>
               {bathroom.reviews.length === 0 ? (
                 <div className="card-body text-muted small">
