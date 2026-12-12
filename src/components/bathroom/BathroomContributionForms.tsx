@@ -14,7 +14,6 @@ interface Props {
     roomNumber: string | null;
     type: string;
     stallCount: number | null;
-    lastRenovated: number | null;
     isAccessible: boolean | null;
     amenities: string[];
     notes: string | null;
@@ -104,9 +103,6 @@ export default function BathroomContributionForms({
           roomNumber: String(formData.get('roomNumber') ?? ''),
           type: String(formData.get('type') ?? ''),
           stallCount: Number(formData.get('stallCount')),
-          lastRenovated: formData.get('lastRenovated')
-            ? Number(formData.get('lastRenovated'))
-            : null,
           isAccessible: formData.get('isAccessible') === 'on',
           amenities: String(formData.get('amenities') ?? '')
             .split(',')
@@ -379,20 +375,6 @@ export default function BathroomContributionForms({
                     className="form-control"
                     defaultValue={bathroom.stallCount ?? 1}
                     required
-                  />
-                </div>
-                <div className="col-md-3">
-                  <label htmlFor="detail-renovated" className="form-label">
-                    Renovated Year
-                  </label>
-                  <input
-                    id="detail-renovated"
-                    name="lastRenovated"
-                    type="number"
-                    min={1950}
-                    max={new Date().getFullYear()}
-                    className="form-control"
-                    defaultValue={bathroom.lastRenovated ?? ''}
                   />
                 </div>
                 <div className="col-sm-6">

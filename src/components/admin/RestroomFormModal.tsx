@@ -37,9 +37,6 @@ export default function RestroomFormModal({
     editingRestroom?.type ?? 'Multi-Stall (Men & Women)',
   );
   const [stallCount, setStallCount] = useState<number | null>(editingRestroom ? editingRestroom.stallCount : 4);
-  const [lastRenovated, setLastRenovated] = useState(
-    editingRestroom?.lastRenovated ? String(editingRestroom.lastRenovated) : '',
-  );
   const [isAccessible, setIsAccessible] = useState<boolean | null>(editingRestroom ? editingRestroom.isAccessible : true);
   const [amenities, setAmenities] = useState<string[]>(
     editingRestroom?.amenities ?? ['ADA Accessible'],
@@ -91,7 +88,7 @@ export default function RestroomFormModal({
       roomNumber: roomNumber.trim(),
       type,
       stallCount,
-      lastRenovated: lastRenovated.trim(),
+      lastRenovated: editingRestroom?.lastRenovated?.toString() ?? '',
       isAccessible,
       amenities,
       notes: notes.trim(),
@@ -232,17 +229,6 @@ export default function RestroomFormModal({
               />
             </Col>
 
-            <Col md={3}>
-              <Form.Label className="fw-semibold small">Last Renovated (Year)</Form.Label>
-              <Form.Control
-                type="number"
-                min={1960}
-                max={2026}
-                placeholder="e.g., 2023"
-                value={lastRenovated}
-                onChange={(e) => setLastRenovated(e.target.value)}
-              />
-            </Col>
 
             <Col xs={12}>
               <Form.Label className="fw-semibold small d-block">

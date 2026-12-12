@@ -64,7 +64,6 @@ export default async function BathroomsPage() {
       roomNumber: b.roomNumber,
       type: b.type,
       stallCount: b.stallCount,
-      lastRenovated: b.lastRenovated,
       isAccessible: b.isAccessible,
       amenities: b.amenities,
       notes: b.notes,

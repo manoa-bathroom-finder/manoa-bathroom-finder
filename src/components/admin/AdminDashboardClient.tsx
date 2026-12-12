@@ -420,7 +420,6 @@ export default function AdminDashboardClient({
                     <div className="d-flex flex-wrap align-items-center gap-2 small text-secondary mb-1">
                       <span>{req.type}</span>
                       <span>• {req.stallCount} stall(s)</span>
-                      {req.lastRenovated && <span>• Renovated {req.lastRenovated}</span>}
                       {req.isAccessible && (
                         <Badge bg="primary" className="fw-normal">
                           ADA Accessible
@@ -766,7 +765,6 @@ export default function AdminDashboardClient({
               <th className="ps-4">Building &amp; Location</th>
               <th>Type</th>
               <th>Stalls</th>
-              <th>Renovated</th>
               <th>Accessibility &amp; Amenities</th>
               <th>Rating</th>
               <th className="text-end pe-4">Actions</th>
@@ -787,7 +785,6 @@ export default function AdminDashboardClient({
                   </Badge>
                 </td>
                 <td className="fw-semibold">{room.stallCount ?? "Unknown"}</td>
-                <td>{room.lastRenovated ?? <span className="text-muted">N/A</span>}</td>
                 <td>
                   <div className="d-flex flex-wrap gap-1">
                     {room.isAccessible && (
@@ -909,10 +906,6 @@ export default function AdminDashboardClient({
                   <tr>
                     <th className="bg-light">Stall Count</th>
                     <td>{previewRequest.stallCount ?? 'Unknown'}</td>
-                  </tr>
-                  <tr>
-                    <th className="bg-light">Last Renovated</th>
-                    <td>{previewRequest.lastRenovated ?? 'Not provided'}</td>
                   </tr>
                   <tr>
                     <th className="bg-light">ADA Accessible</th>
