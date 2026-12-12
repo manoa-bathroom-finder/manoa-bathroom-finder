@@ -3,7 +3,6 @@ import { test, expect } from './auth-utils';
 const BASE_URL =
   process.env.PLAYWRIGHT_TEST_BASE_URL || 'http://localhost:3000';
 
-test.slow();
 test('test access to admin page', async ({ getUserPage }) => {
   const adminPage = await getUserPage('admin@foo.com', 'changeme');
 
@@ -60,9 +59,9 @@ test('admin can open the selected restroom edit form from its details', async ({
   await expect(page).toHaveURL(/\/bathroom\/\d+$/);
   const id = new URL(page.url()).pathname.split('/').pop();
   const building = await page.getByRole('heading', { level: 1 }).innerText();
-  const room = await page.getByRole('row').filter({
-    has: page.getByRole('rowheader', { name: 'Room Number', exact: true }),
-  }).getByRole('cell').innerText();
+  const floor = await page.getByRole('row').filter({
+    has: page.getByRole('rowheader', { name: 'Floor', exact: true }),
+  }).getByRole('cell').innerText({ timeout: 5000 });
   await page.getByRole('link', { name: 'Edit Restroom' }).click();
 
   await expect(page).toHaveURL(`${BASE_URL}/admin?edit=${id}`);
@@ -70,5 +69,5 @@ test('admin can open the selected restroom edit form from its details', async ({
   await expect(dialog.getByText(`Edit Restroom: ${building}`, {
     exact: true,
   })).toBeVisible();
-  await expect(dialog.getByPlaceholder('e.g., 204')).toHaveValue(room === 'N/A' ? '' : room);
+  await expect(dialog.getByPlaceholder('e.g., 2 or B1')).toHaveValue(floor);
 });

@@ -37,18 +37,11 @@ async function authenticateWithUI(
       const sessionData = JSON.parse(fs.readFileSync(sessionPath, 'utf8'));
       await page.context().addCookies(sessionData.cookies);
 
-      // Navigate to homepage to verify session
-      await page.goto(BASE_URL);
-      await page.waitForLoadState('networkidle');
-
-      // Check if we're authenticated by looking for a sign-out option or user email
-      const isAuthenticated = await Promise.race([
-        page.getByText(email).isVisible().then((visible) => visible),
-        page.getByRole('button', { name: email }).isVisible().then((visible) => visible),
-        page.getByText('Sign out').isVisible().then((visible) => visible),
-        page.getByRole('button', { name: 'Sign out' }).isVisible().then((visible) => visible),
-        new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 3000)),
-      ]);
+      const response = await page.request.get(new URL('/api/auth/session', BASE_URL).href, {
+        timeout: 5000,
+      });
+      const session = response.ok() ? await response.json() : null;
+      const isAuthenticated = session?.user?.email === email;
 
       if (isAuthenticated) {
         console.log(`✓ Restored session for ${email}`);
@@ -66,8 +59,7 @@ async function authenticateWithUI(
     console.log(`→ Authenticating ${email} via UI...`);
 
     // Navigate to login page
-    await page.goto(`${BASE_URL}/auth/signin`);
-    await page.waitForLoadState('networkidle');
+    await page.goto(`${BASE_URL}/auth/signin`, { waitUntil: 'domcontentloaded' });
 
     // Fill in credentials with retry logic
     await fillFormWithRetry(page, [

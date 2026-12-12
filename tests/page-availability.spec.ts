@@ -57,19 +57,17 @@ test('shared map pin opens the selected restroom details', async ({ page }) => {
   await pin.dispatchEvent('click');
 
   const popup = page.locator('.leaflet-popup');
-  const room221 = popup.getByRole('link', { name: /\bRoom: 221\b/ });
-  const room271 = popup.getByRole('link', { name: /\bRoom: 271\b/ });
-  await expect(room221).toBeVisible();
-  await expect(room271).toBeVisible();
+  const restrooms = popup.getByRole('link', { name: /Floor: 2/ });
+  await expect(restrooms).toHaveCount(2);
+  const selectedRestroom = restrooms.nth(1);
+  const firstHref = await restrooms.first().getAttribute('href');
+  const selectedHref = await selectedRestroom.getAttribute('href');
+  expect(selectedHref).toMatch(/^\/bathroom\/\d+$/);
+  expect(selectedHref).not.toBe(firstHref);
 
-  await room271.click();
-
-  await expect(page).toHaveURL(/\/bathroom\/\d+$/);
+  await selectedRestroom.click();
+  await expect(page).toHaveURL(new URL(selectedHref!, BASE_URL).href);
   await expect(page.getByRole('heading', { name: 'Holmes Hall', exact: true })).toBeVisible();
-  const roomNumber = page.getByRole('row').filter({
-    has: page.getByRole('rowheader', { name: 'Room Number', exact: true }),
-  });
-  await expect(roomNumber.getByRole('cell', { name: '271', exact: true })).toBeVisible();
 });
 
 // Added checks for the authenticated user dashboard.
