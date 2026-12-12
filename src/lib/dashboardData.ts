@@ -1,5 +1,5 @@
 // src/lib/dashboardData.ts
-import { prisma } from '@/lib/prisma'
+import { prisma } from '@/lib/prisma';
 
 export interface BathroomOption {
   id: number;
@@ -132,7 +132,9 @@ export async function getUserDashboardData(email: string): Promise<DashboardData
 
   const bathrooms: BathroomOption[] = allBathrooms.map((b) => ({
     id: b.id,
-    label: `${b.building} — Floor ${b.floor}${b.roomNumber ? ` (Room ${b.roomNumber})` : ''}`,
+    label: `${b.building} — Floor ${b.floor}${b.roomNumber ? ` (Room ${b.roomNumber})` : ''}${
+      b.type ? ` — ${b.type}` : ''
+    }`,
     building: b.building,
     floor: b.floor,
     roomNumber: b.roomNumber ?? '',

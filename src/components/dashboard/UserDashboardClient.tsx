@@ -909,7 +909,7 @@ export default function UserDashboardClient({ data }: Props) {
 
                   <div className="col-4">
                     <label htmlFor="reviewOdorSelect" className="form-label small fw-bold">
-                      Odor
+                      Freshness
                     </label>
                     <select
                       id="reviewOdorSelect"
@@ -918,11 +918,11 @@ export default function UserDashboardClient({ data }: Props) {
                       disabled={isPending}
                       onChange={(e) => setOdor(Number(e.target.value))}
                     >
-                      {[5, 4, 3, 2, 1].map((n) => (
-                        <option key={n} value={n}>
-                          {n} / 5
-                        </option>
-                      ))}
+                      <option value={5}>5 — Fresh & Pleasant</option>
+                      <option value={4}>4 — Neutral / No Odor</option>
+                      <option value={3}>3 — Slight Smell</option>
+                      <option value={2}>2 — Noticeable Odor</option>
+                      <option value={1}>1 — Strong Bad Odor</option>
                     </select>
                   </div>
                 </div>

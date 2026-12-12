@@ -9,6 +9,7 @@ export interface ReviewBathroomOption {
   building: string;
   floor: string;
   roomNumber?: string | null;
+  type?: string | null;
 }
 
 interface WriteReviewModalProps {
@@ -167,6 +168,7 @@ export default function WriteReviewModal({
                       <option key={b.id} value={b.id}>
                         {b.building} — Floor {b.floor}
                         {b.roomNumber ? ` (Room ${b.roomNumber})` : ''}
+                        {b.type ? ` — ${b.type}` : ''}
                       </option>
                     ))}
                   </select>
@@ -223,7 +225,7 @@ export default function WriteReviewModal({
                       htmlFor="reviewOdor"
                       className="form-label small fw-semibold"
                     >
-                      Odor
+                      Freshness
                     </label>
                     <select
                       id="reviewOdor"
@@ -232,11 +234,11 @@ export default function WriteReviewModal({
                       disabled={submitting}
                       onChange={(e) => setOdor(Number(e.target.value))}
                     >
-                      {[5, 4, 3, 2, 1].map((n) => (
-                        <option key={n} value={n}>
-                          {n} / 5
-                        </option>
-                      ))}
+                      <option value={5}>5 — Fresh & Pleasant</option>
+                      <option value={4}>4 — Neutral / No Odor</option>
+                      <option value={3}>3 — Slight Smell</option>
+                      <option value={2}>2 — Noticeable Odor</option>
+                      <option value={1}>1 — Strong Bad Odor</option>
                     </select>
                   </div>
                 </div>

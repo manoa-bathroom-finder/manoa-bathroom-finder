@@ -69,3 +69,7 @@ body {
 .text-brand-600 { color: var(--color-brand-600) !important; }
 .text-brand-700 { color: var(--color-brand-700) !important; }
 .text-brand-800 { color: var(--color-brand-800) !important; }
+.feature-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+}
