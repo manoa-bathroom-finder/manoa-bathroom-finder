@@ -179,7 +179,7 @@ export default async function BathroomDetailPage({
                       ★ {avgOverall} / 5.0
                     </div>
                     <div className="small text-secondary">
-                      Cleanliness: {avgCleanliness}/5 • Odor: {avgOdor}/5 (
+                      Cleanliness: {avgCleanliness}/5 • Freshness: {avgOdor}/5 (
                       {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'})
                     </div>
                   </>
@@ -372,7 +372,7 @@ export default async function BathroomDetailPage({
                       </div>
                       <div className="small text-secondary mb-1">
                         Cleanliness: <strong>{review.cleanliness}/5</strong> •
-                        Odor: <strong>{review.odor}/5</strong>
+                        Freshness: <strong>{review.odor}/5</strong>
                       </div>
                       {review.comment && (
                         <p className="small mb-0 text-dark">{review.comment}</p>

@@ -5,8 +5,8 @@ const Footer = () => (
       <p className="mb-1 fw-semibold">Mānoa Bathroom Finder</p>
       <p className="mb-2 text-body-secondary">Built by UH Mānoa students</p>
       <nav aria-label="Footer" className="d-flex flex-wrap justify-content-center gap-3">
-        <a className="text-body-secondary">About the Project</a>
-        <a className="text-body-secondary">Give Feedback</a>
+        <a href = "https://manoa-bathroom-finder.github.io/" className="text-body-secondary">About the Project</a>
+        <a href = "https://github.com/manoa-bathroom-finder/manoa-bathroom-finder/issues" className="text-body-secondary">Give Feedback</a>
       </nav>
     </div>
   </footer>

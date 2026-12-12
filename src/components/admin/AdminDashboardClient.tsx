@@ -552,7 +552,7 @@ export default function AdminDashboardClient({
                         Cleanliness: <strong>{rev.cleanliness}/5</strong>
                       </span>
                       <span>
-                        Odor: <strong>{rev.odor}/5</strong>
+                        Freshness: <strong>{rev.odor}/5</strong>
                       </span>
                       {rev.conditionTags.map((tag) => (
                         <Badge key={tag} bg="light" text="dark" className="border">

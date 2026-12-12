@@ -33,21 +33,21 @@ const Home = () => (
         <h2>What you can look forward to</h2>
         <p>Designed for students, faculty, staff, and visitors navigating campus.</p>
         <div className={styles.cards}>
-          <article className={styles.card}>
+          <Link href="/map" className={`${styles.card} text-decoration-none text-reset`}>
             <GeoAlt aria-hidden="true" size={28} />
             <h3>Find a bathroom</h3>
             <p>Search, filter, and explore campus restrooms on a map.</p>
-          </article>
-          <article className={styles.card}>
+          </Link>
+          <Link href="/bathroom" className={`${styles.card} text-decoration-none text-reset`}>
             <Star aria-hidden="true" size={28} />
             <h3>Check ratings</h3>
             <p>See community ratings for cleanliness and odor, plus recent reports.</p>
-          </article>
-          <article className={styles.card}>
+          </Link>
+          <Link href="/dashboard" className={`${styles.card} text-decoration-none text-reset`}>
             <Heart aria-hidden="true" size={28} />
             <h3>Save favorites</h3>
             <p>Keep track of your preferred restrooms for your next visit.</p>
-          </article>
+          </Link>
         </div>
       </div>
     </section>

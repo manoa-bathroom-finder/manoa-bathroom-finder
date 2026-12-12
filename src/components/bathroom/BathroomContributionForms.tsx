@@ -183,32 +183,59 @@ export default function BathroomContributionForms({
             <h3 className="h6 fw-bold">Write a Review</h3>
             <fieldset disabled={isPending}>
               <div className="row g-3 mb-3">
-                {[
-                  ['overallScore', 'Overall'],
-                  ['cleanliness', 'Cleanliness'],
-                  ['odor', 'Odor'],
-                ].map(([name, label]) => (
-                  <div className="col-sm-4" key={name}>
-                    <label
-                      htmlFor={`detail-${name}`}
-                      className="form-label"
-                    >
-                      {label} (1–5)
-                    </label>
-                    <select
-                      id={`detail-${name}`}
-                      name={name}
-                      className="form-select"
-                      defaultValue="5"
-                    >
-                      {[5, 4, 3, 2, 1].map((score) => (
-                        <option key={score} value={score}>
-                          {score} / 5
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                ))}
+                <div className="col-sm-4">
+                  <label htmlFor="detail-overallScore" className="form-label">
+                    Overall (1–5)
+                  </label>
+                  <select
+                    id="detail-overallScore"
+                    name="overallScore"
+                    className="form-select"
+                    defaultValue="5"
+                  >
+                    {[5, 4, 3, 2, 1].map((score) => (
+                      <option key={score} value={score}>
+                        {score} / 5
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="col-sm-4">
+                  <label htmlFor="detail-cleanliness" className="form-label">
+                    Cleanliness (1–5)
+                  </label>
+                  <select
+                    id="detail-cleanliness"
+                    name="cleanliness"
+                    className="form-select"
+                    defaultValue="5"
+                  >
+                    {[5, 4, 3, 2, 1].map((score) => (
+                      <option key={score} value={score}>
+                        {score} / 5
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="col-sm-4">
+                  <label htmlFor="detail-odor" className="form-label">
+                    Freshness (1–5)
+                  </label>
+                  <select
+                    id="detail-odor"
+                    name="odor"
+                    className="form-select"
+                    defaultValue="5"
+                  >
+                    <option value={5}>5 — Fresh & Pleasant</option>
+                    <option value={4}>4 — Neutral / No Odor</option>
+                    <option value={3}>3 — Slight Smell</option>
+                    <option value={2}>2 — Noticeable Odor</option>
+                    <option value={1}>1 — Strong Bad Odor</option>
+                  </select>
+                </div>
               </div>
 
               <fieldset className="mb-3">

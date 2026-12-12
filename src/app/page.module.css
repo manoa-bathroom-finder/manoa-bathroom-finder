@@ -121,3 +121,14 @@
     padding: 3rem 1.25rem;
   }
 }
+
+.card {
+  /* keep your existing styles (background, border-radius, padding, etc.) */
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
