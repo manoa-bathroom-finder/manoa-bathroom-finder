@@ -64,6 +64,8 @@ export async function saveRestroomAction(values: RestroomFormValues): Promise<Ad
     isAccessible: values.isAccessible,
     amenities: values.amenities,
     notes: values.notes.trim() || null,
+    openingTime: values.openingTime.trim() || null,
+    closingTime: values.closingTime.trim() || null,
     latitude,
     longitude,
   };
@@ -96,6 +98,8 @@ export async function saveRestroomAction(values: RestroomFormValues): Promise<Ad
     longitude: saved.longitude,
     avgRating: 0,
     reviewCount: 0,
+    openingTime: saved.openingTime,
+    closingTime: saved.closingTime,
   };
 }
 
@@ -197,6 +201,8 @@ export async function approveBathroomRequestAction(
       notes: savedBathroom.notes ?? '',
       latitude: savedBathroom.latitude,
       longitude: savedBathroom.longitude,
+      openingTime: savedBathroom.openingTime,
+      closingTime: savedBathroom.closingTime,
       avgRating: 0,
       reviewCount: 0,
     },
