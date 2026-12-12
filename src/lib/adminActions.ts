@@ -64,6 +64,8 @@ export async function saveRestroomAction(values: RestroomFormValues): Promise<Ad
     isAccessible: values.isAccessible,
     amenities: values.amenities,
     notes: values.notes.trim() || null,
+    openingTime: values.openingTime.trim() || null,
+    closingTime: values.closingTime.trim() || null,
     latitude,
     longitude,
   };
