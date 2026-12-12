@@ -13,6 +13,7 @@ import {
   toggleFavoriteAction,
 } from '@/lib/dashboardActions';
 import { submitReviewWithPhotoAction } from '@/lib/bathroomPhotoActions';
+import { compressImage } from '@/lib/compressImage';
 
 interface Props {
   data: DashboardData;
@@ -226,7 +227,8 @@ export default function UserDashboardClient({ data }: Props) {
         formData.append('comment', reviewComment);
 
         if (reviewPhotoFile) {
-          formData.append('file', reviewPhotoFile);
+          const compressedFile = await compressImage(reviewPhotoFile);
+          formData.append('file', compressedFile);
           formData.append('photoLabel', reviewPhotoLabel);
         }
 
@@ -587,7 +589,7 @@ export default function UserDashboardClient({ data }: Props) {
                         </span>
                       </div>
                       <div className="text-muted" style={{ fontSize: '0.75rem' }}>
-                        Cleanliness: {review.cleanliness}/5 • Odor: {review.odor}/5 •{' '}
+                        Cleanliness: {review.cleanliness}/5 • Freshness: {review.odor}/5 •{' '}
                         {review.createdAt}
                       </div>
                       {review.conditionTags.length > 0 && (
