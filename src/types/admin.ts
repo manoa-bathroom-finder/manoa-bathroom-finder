@@ -32,6 +32,8 @@ export interface AdminRestroom {
   reviewCount: number;
   latitude: number | null;
   longitude: number | null;
+  openingTime: string | null;
+  closingTime: string | null;
 }
 
 export interface AdminReview {
