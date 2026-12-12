@@ -102,8 +102,11 @@ export default function RestroomFormModal({
       isAccessible,
       amenities,
       notes: notes.trim(),
+      openingTime: openingTime.trim(),
+      closingTime: closingTime.trim(),
       latitude: latitude.trim(),
       longitude: longitude.trim(),
+      
     });
     onHide();
   };
