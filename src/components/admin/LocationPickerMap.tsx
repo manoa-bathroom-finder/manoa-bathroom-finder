@@ -97,7 +97,7 @@ export default function LocationPickerMap({
     >
       <MapContainer
         center={CAMPUS_CENTER}
-        zoom={16}
+        zoom={48}
         scrollWheelZoom
         style={{ height: '100%', width: '100%' }}
       >
