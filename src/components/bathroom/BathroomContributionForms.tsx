@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { submitReviewWithPhotoAction } from '@/lib/bathroomPhotoActions';
 import { submitBathroomRequestAction } from '@/lib/dashboardActions';
+import { compressImage } from '@/lib/compressImage';
 
 interface Props {
   userEmail: string;
@@ -61,6 +62,12 @@ export default function BathroomContributionForms({
     setFeedback(null);
     startTransition(async () => {
       try {
+        const rawFile = formData.get('file');
+        if (rawFile instanceof File && rawFile.size > 0) {
+          const compressedFile = await compressImage(rawFile);
+          formData.set('file', compressedFile);
+        }
+
         const result = await submitReviewWithPhotoAction(formData);
         if (!result.ok) {
           throw new Error(result.error);

@@ -3,6 +3,7 @@
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { submitReviewWithPhotoAction } from '@/lib/bathroomPhotoActions';
+import { compressImage } from '@/lib/compressImage';
 
 export interface ReviewBathroomOption {
   id: number;
@@ -87,7 +88,8 @@ export default function WriteReviewModal({
       formData.append('comment', comment);
 
       if (selectedFile) {
-        formData.append('file', selectedFile);
+        const compressedFile = await compressImage(selectedFile);
+        formData.append('file', compressedFile);
         formData.append('photoLabel', photoLabel);
       }
 
