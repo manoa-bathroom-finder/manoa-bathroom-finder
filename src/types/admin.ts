@@ -22,6 +22,8 @@ export interface AdminRestroom {
   building: string;
   floor: string;
   roomNumber: string;
+  openingTime: string | null;
+  closingTime: string | null;
   type: 'Men' | 'Women' | 'All-Gender / Single-Stall' | 'Multi-Stall (Men & Women)';
   stallCount: number | null;
   lastRenovated: number | null;
@@ -32,8 +34,6 @@ export interface AdminRestroom {
   reviewCount: number;
   latitude: number | null;
   longitude: number | null;
-  openingTime: string | null;
-  closingTime: string | null;
 }
 
 export interface AdminReview {
@@ -91,8 +91,9 @@ export interface RestroomFormValues {
   isAccessible: boolean | null;
   amenities: string[];
   notes: string;
-  latitude: string;
-  longitude: string;
   openingTime: string;
   closingTime: string;
+  latitude: string;
+  longitude: string;
+  
 }
