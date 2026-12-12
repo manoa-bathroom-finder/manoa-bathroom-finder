@@ -93,4 +93,6 @@ export interface RestroomFormValues {
   notes: string;
   latitude: string;
   longitude: string;
+  openingTime: string;
+  closingTime: string;
 }
