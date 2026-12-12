@@ -20,7 +20,6 @@ export interface BathroomCardData {
   roomNumber: string | null;
   type: string;
   stallCount: number | null;
-  lastRenovated: number | null;
   isAccessible: boolean | null;
   amenities: string[];
   notes: string | null;
@@ -44,13 +43,9 @@ export default function BathroomDirectoryClient({ bathrooms }: Props) {
   const [selectedType, setSelectedType] = useState('ALL');
   const [selectedAmenity, setSelectedAmenity] = useState('ALL');
   const [minStalls, setMinStalls] = useState<number>(0);
-  const [renovatedFilter, setRenovatedFilter] = useState<
-    'ALL' | 'KNOWN' | 'RECENT_2020'
-  >('ALL');
   const [accessibleOnly, setAccessibleOnly] = useState(false);
-  const [withPhotosOnly, setWithPhotosOnly] = useState(false);
   const [sortBy, setSortBy] = useState<
-    'BUILDING_ASC' | 'RATING_DESC' | 'STALLS_DESC' | 'RENOVATED_DESC'
+    'BUILDING_ASC' | 'RATING_DESC' | 'STALLS_DESC'
   >('BUILDING_ASC');
   const [brokenImages, setBrokenImages] = useState<Record<number, boolean>>({});
 
@@ -96,19 +91,7 @@ export default function BathroomDirectoryClient({ bathrooms }: Props) {
       if (minStalls > 0 && (b.stallCount ?? 0) < minStalls) {
         return false;
       }
-      if (renovatedFilter === 'KNOWN' && b.lastRenovated === null) {
-        return false;
-      }
-      if (
-        renovatedFilter === 'RECENT_2020' &&
-        (b.lastRenovated === null || b.lastRenovated < 2020)
-      ) {
-        return false;
-      }
       if (accessibleOnly && !b.isAccessible) {
-        return false;
-      }
-      if (withPhotosOnly && (!b.imageUrl || brokenImages[b.id])) {
         return false;
       }
 
@@ -119,7 +102,6 @@ export default function BathroomDirectoryClient({ bathrooms }: Props) {
           b.roomNumber ?? '',
           b.type,
           b.notes ?? '',
-          b.lastRenovated ? String(b.lastRenovated) : '',
           b.isAccessible ? 'accessible ada wheelchair' : '',
           ...b.amenities,
         ]
@@ -141,9 +123,6 @@ export default function BathroomDirectoryClient({ bathrooms }: Props) {
       if (sortBy === 'STALLS_DESC') {
         return (b.stallCount ?? 0) - (a.stallCount ?? 0);
       }
-      if (sortBy === 'RENOVATED_DESC') {
-        return (b.lastRenovated ?? 0) - (a.lastRenovated ?? 0);
-      }
       return (
         a.building.localeCompare(b.building) || a.floor.localeCompare(b.floor)
       );
@@ -156,11 +135,8 @@ export default function BathroomDirectoryClient({ bathrooms }: Props) {
     selectedType,
     selectedAmenity,
     minStalls,
-    renovatedFilter,
     accessibleOnly,
-    withPhotosOnly,
     sortBy,
-    brokenImages,
   ]);
 
   const hasActiveFilters =
@@ -170,9 +146,7 @@ export default function BathroomDirectoryClient({ bathrooms }: Props) {
     selectedType !== 'ALL' ||
     selectedAmenity !== 'ALL' ||
     minStalls > 0 ||
-    renovatedFilter !== 'ALL' ||
-    accessibleOnly ||
-    withPhotosOnly;
+    accessibleOnly;
 
   const resetFilters = () => {
     setSearchQuery('');
@@ -181,9 +155,7 @@ export default function BathroomDirectoryClient({ bathrooms }: Props) {
     setSelectedType('ALL');
     setSelectedAmenity('ALL');
     setMinStalls(0);
-    setRenovatedFilter('ALL');
     setAccessibleOnly(false);
-    setWithPhotosOnly(false);
     setSortBy('BUILDING_ASC');
   };
 
@@ -355,24 +327,6 @@ export default function BathroomDirectoryClient({ bathrooms }: Props) {
                 </Form.Select>
               </Col>
 
-              <Col xs={12} sm={6} lg={3}>
-                <Form.Label className="small fw-semibold text-secondary mb-1">
-                  Renovation Status
-                </Form.Label>
-                <Form.Select
-                  size="sm"
-                  value={renovatedFilter}
-                  onChange={(e) =>
-                    setRenovatedFilter(
-                      e.target.value as 'ALL' | 'KNOWN' | 'RECENT_2020'
-                    )
-                  }
-                >
-                  <option value="ALL">Any Renovation Year</option>
-                  <option value="KNOWN">Known Renovation Year</option>
-                  <option value="RECENT_2020">Renovated 2020 or Newer</option>
-                </Form.Select>
-              </Col>
 
               <Col xs={12} sm={6} lg={3}>
                 <Form.Label className="small fw-semibold text-secondary mb-1">
@@ -387,14 +341,12 @@ export default function BathroomDirectoryClient({ bathrooms }: Props) {
                         | 'BUILDING_ASC'
                         | 'RATING_DESC'
                         | 'STALLS_DESC'
-                        | 'RENOVATED_DESC'
                     )
                   }
                 >
                   <option value="BUILDING_ASC">Building (A–Z)</option>
                   <option value="RATING_DESC">Highest Rated</option>
                   <option value="STALLS_DESC">Most Stalls</option>
-                  <option value="RENOVATED_DESC">Most Recently Renovated</option>
                 </Form.Select>
               </Col>
 
@@ -411,14 +363,6 @@ export default function BathroomDirectoryClient({ bathrooms }: Props) {
                   checked={accessibleOnly}
                   onChange={(e) => setAccessibleOnly(e.target.checked)}
                   className="small fw-medium mb-1"
-                />
-                <Form.Check
-                  type="checkbox"
-                  id="filter-photos"
-                  label="Has Photo Only"
-                  checked={withPhotosOnly}
-                  onChange={(e) => setWithPhotosOnly(e.target.checked)}
-                  className="small fw-medium"
                 />
               </Col>
             </Row>
@@ -501,8 +445,7 @@ export default function BathroomDirectoryClient({ bathrooms }: Props) {
                                 {bathroom.building}
                               </Card.Title>
                               <Card.Subtitle className="text-muted small">
-                                Floor {bathroom.floor} • Room{' '}
-                                {bathroom.roomNumber || 'N/A'}
+                                Floor {bathroom.floor}
                               </Card.Subtitle>
                             </div>
 
@@ -546,12 +489,6 @@ export default function BathroomDirectoryClient({ bathrooms }: Props) {
                               <span className="d-block text-muted">Stalls</span>
                               <strong className="text-dark">
                                 {bathroom.stallCount === null ? 'Unknown' : `${bathroom.stallCount} ${bathroom.stallCount === 1 ? 'stall' : 'stalls'}`}
-                              </strong>
-                            </Col>
-                            <Col xs={6}>
-                              <span className="d-block text-muted">Renovated</span>
-                              <strong className="text-dark">
-                                {bathroom.lastRenovated ?? 'Unknown'}
                               </strong>
                             </Col>
                           </Row>

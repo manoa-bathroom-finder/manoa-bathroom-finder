@@ -90,7 +90,6 @@ export default function UserDashboardClient({ data }: Props) {
   const [reqRoomNumber, setReqRoomNumber] = useState<string>('');
   const [reqType, setReqType] = useState<string>('Multi-Stall (Men & Women)');
   const [reqStallCount, setReqStallCount] = useState<number>(2);
-  const [reqLastRenovated, setReqLastRenovated] = useState<string>('');
   const [reqAccessible, setReqAccessible] = useState<boolean>(false);
   const [reqAmenities, setReqAmenities] = useState<string[]>([]);
   const [reqNotes, setReqNotes] = useState<string>('');
@@ -145,7 +144,6 @@ export default function UserDashboardClient({ data }: Props) {
       setReqRoomNumber(selected.roomNumber);
       setReqType(selected.type);
       setReqStallCount(selected.stallCount ?? 1);
-      setReqLastRenovated(selected.lastRenovated ? String(selected.lastRenovated) : '');
       setReqAccessible(selected.isAccessible ?? false);
       setReqAmenities(selected.amenities);
       setReqNotes(selected.notes);
@@ -155,7 +153,6 @@ export default function UserDashboardClient({ data }: Props) {
       setReqRoomNumber('');
       setReqType('Multi-Stall (Men & Women)');
       setReqStallCount(2);
-      setReqLastRenovated('');
       setReqAccessible(false);
       setReqAmenities([]);
       setReqNotes('');
@@ -173,7 +170,6 @@ export default function UserDashboardClient({ data }: Props) {
       setReqRoomNumber(found.roomNumber);
       setReqType(found.type);
       setReqStallCount(found.stallCount ?? 1);
-      setReqLastRenovated(found.lastRenovated ? String(found.lastRenovated) : '');
       setReqAccessible(found.isAccessible ?? false);
       setReqAmenities(found.amenities);
       setReqNotes(found.notes);
@@ -271,7 +267,6 @@ export default function UserDashboardClient({ data }: Props) {
           closingTime: reqClosingTime,
           type: reqType,
           stallCount: reqStallCount,
-          lastRenovated: reqLastRenovated ? Number(reqLastRenovated) : null,
           isAccessible: reqAccessible,
           amenities: reqAmenities,
           notes: reqNotes,
@@ -516,9 +511,6 @@ export default function UserDashboardClient({ data }: Props) {
                           <span className="badge bg-primary-subtle text-primary-emphasis">
                             Accessible
                           </span>
-                        )}
-                        {bathroom.isRenovated && (
-                          <span className="badge bg-info-subtle text-info-emphasis">Renovated</span>
                         )}
                         <span className="badge bg-success-subtle text-success-emphasis">
                           Latest: {bathroom.latestCondition}
@@ -1198,21 +1190,6 @@ export default function UserDashboardClient({ data }: Props) {
                       className="form-control form-control-sm"
                       value={reqStallCount}
                       onChange={(e) => setReqStallCount(Number(e.target.value) || 1)}
-                    />
-                  </div>
-                  <div className="col-6 col-md-3">
-                    <label htmlFor="reqRenovatedInput" className="form-label small fw-bold">
-                      Renovated Yr
-                    </label>
-                    <input
-                      id="reqRenovatedInput"
-                      type="number"
-                      min={1950}
-                      max={2030}
-                      className="form-control form-control-sm"
-                      placeholder="e.g., 2022"
-                      value={reqLastRenovated}
-                      onChange={(e) => setReqLastRenovated(e.target.value)}
                     />
                   </div>
                 </div>

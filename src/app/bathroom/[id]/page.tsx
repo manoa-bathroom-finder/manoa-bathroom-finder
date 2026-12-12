@@ -164,8 +164,7 @@ export default async function BathroomDetailPage({
                 </div>
                 <h1 className="h2 fw-bold mb-1">{bathroom.building}</h1>
                 <p className="text-secondary mb-0">
-                  Floor <strong>{bathroom.floor}</strong> • Room{' '}
-                  <strong>{bathroom.roomNumber || 'N/A'}</strong>
+                  Floor <strong>{bathroom.floor}</strong>
                 </p>
               </div>
 
@@ -209,10 +208,6 @@ export default async function BathroomDetailPage({
                   <tr>
                     <th className="bg-light text-secondary">Floor</th>
                     <td>{bathroom.floor}</td>
-                  </tr>
-                  <tr>
-                    <th className="bg-light text-secondary">Room Number</th>
-                    <td>{bathroom.roomNumber || 'N/A'}</td>
                   </tr>
                   <tr>
                     <th className="bg-light text-secondary">Hours</th>
@@ -281,10 +276,6 @@ export default async function BathroomDetailPage({
                     </td>
                   </tr>
                   <tr>
-                    <th className="bg-light text-secondary">Last Renovated</th>
-                    <td>{bathroom.lastRenovated ?? 'Unknown'}</td>
-                  </tr>
-                  <tr>
                     <th className="bg-light text-secondary">ADA Accessible</th>
                     <td>
                       {bathroom.isAccessible === null
@@ -342,7 +333,6 @@ export default async function BathroomDetailPage({
               roomNumber: bathroom.roomNumber,
               type: bathroom.type,
               stallCount: bathroom.stallCount,
-              lastRenovated: bathroom.lastRenovated,
               isAccessible: bathroom.isAccessible,
               amenities: bathroom.amenities,
               notes: bathroom.notes,

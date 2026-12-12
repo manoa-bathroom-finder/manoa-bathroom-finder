@@ -54,7 +54,6 @@ export default function LeafletMap({
 }: LeafletMapProps) {
   const [filtersOpen, setFiltersOpen] = useState(true);
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
-  const [accessibleOnly, setAccessibleOnly] = useState(false);
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
   const [buildingSearch, setBuildingSearch] = useState("");
 
@@ -80,7 +79,6 @@ export default function LeafletMap({
 
   const clearFilters = () => {
     setSelectedTypes([]);
-    setAccessibleOnly(false);
     setSelectedAmenities([]);
     setBuildingSearch("");
   };
@@ -97,9 +95,6 @@ export default function LeafletMap({
           selectedTypes.length === 0 ||
           selectedTypes.includes(bathroom.type);
 
-        const matchesAccessibility =
-          !accessibleOnly || bathroom.isAccessible;
-
         const matchesAmenities =
           selectedAmenities.length === 0 ||
           selectedAmenities.some((amenity) =>
@@ -109,7 +104,6 @@ export default function LeafletMap({
         return (
           matchesBuilding &&
           matchesType &&
-          matchesAccessibility &&
           matchesAmenities
         );
       }),
@@ -117,7 +111,6 @@ export default function LeafletMap({
       bathrooms,
       buildingSearch,
       selectedTypes,
-      accessibleOnly,
       selectedAmenities,
     ],
   );
@@ -291,7 +284,6 @@ export default function LeafletMap({
                             {buildings.length > 1 && `${bathroom.building} / `}
                             Floor: {bathroom.floor}
                           </strong>
-                          {bathroom.roomNumber && <div>Room: {bathroom.roomNumber}</div>}
                           <div>Type: {bathroom.type}</div>
                           <div>Accessibility: {bathroom.isAccessible === null ? "Unknown" : bathroom.isAccessible ? "Yes" : "No"}</div>
                           {bathroom.amenities.length > 0 && (
@@ -358,8 +350,6 @@ export default function LeafletMap({
               bathrooms={bathrooms}
               selectedTypes={selectedTypes}
               setSelectedTypes={setSelectedTypes}
-              accessibleOnly={accessibleOnly}
-              setAccessibleOnly={setAccessibleOnly}
               selectedAmenities={selectedAmenities}
               setSelectedAmenities={setSelectedAmenities}
               buildingSearch={buildingSearch}
@@ -419,8 +409,6 @@ export default function LeafletMap({
               bathrooms={bathrooms}
               selectedTypes={selectedTypes}
               setSelectedTypes={setSelectedTypes}
-              accessibleOnly={accessibleOnly}
-              setAccessibleOnly={setAccessibleOnly}
               selectedAmenities={selectedAmenities}
               setSelectedAmenities={setSelectedAmenities}
               buildingSearch={buildingSearch}
@@ -441,8 +429,6 @@ interface FilterOptionsProps {
   bathrooms: MapBathroom[];
   selectedTypes: string[];
   setSelectedTypes: (values: string[]) => void;
-  accessibleOnly: boolean;
-  setAccessibleOnly: (value: boolean) => void;
   selectedAmenities: string[];
   setSelectedAmenities: (values: string[]) => void;
   buildingSearch: string;
@@ -461,8 +447,6 @@ function FilterOptions({
   bathrooms,
   selectedTypes,
   setSelectedTypes,
-  accessibleOnly,
-  setAccessibleOnly,
   selectedAmenities,
   setSelectedAmenities,
   buildingSearch,
@@ -516,26 +500,6 @@ function FilterOptions({
             {type}
           </label>
         ))}
-      </div>
-
-      {/* Accessibility */}
-      <div style={{ marginBottom: "24px" }}>
-        <h6>Accessibility</h6>
-
-        <label
-          style={{
-            display: "flex",
-            gap: "8px",
-            cursor: "pointer",
-          }}
-        >
-          <input
-            type="checkbox"
-            checked={accessibleOnly}
-            onChange={(e) => setAccessibleOnly(e.target.checked)}
-          />
-          ADA Accessible
-        </label>
       </div>
 
       {/* Amenities */}
