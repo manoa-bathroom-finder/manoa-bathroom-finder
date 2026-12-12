@@ -46,6 +46,13 @@ export default function RestroomFormModal({
   );
   const [notes, setNotes] = useState(editingRestroom?.notes ?? '');
 
+  const [openingTime, setOpeningTime] = useState(
+    editingRestroom?.openingTime ?? '',
+  );
+
+  const [closingTime, setClosingTime] = useState(
+    editingRestroom?.closingTime ?? '',
+  );
   const [latitude, setLatitude] = useState(
     editingRestroom?.latitude != null ? String(editingRestroom.latitude) : '',
   );
@@ -156,7 +163,23 @@ export default function RestroomFormModal({
                 onChange={(e) => setRoomNumber(e.target.value)}
               />
             </Col>
+            <Col md={6}>
+              <Form.Label className="fw-semibold small">Opening Time</Form.Label>
+              <Form.Control
+                type="time"
+                value={openingTime}
+                onChange={(e) => setOpeningTime(e.target.value)}
+              />
+            </Col>
 
+            <Col md={6}>
+              <Form.Label className="fw-semibold small">Closing Time</Form.Label>
+              <Form.Control
+                type="time"
+                value={closingTime}
+                onChange={(e) => setClosingTime(e.target.value)}
+              />
+            </Col>
             <Col md={6}>
               <Form.Label className="fw-semibold small">Latitude</Form.Label>
               <Form.Control
